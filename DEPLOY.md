@@ -42,8 +42,8 @@ Tutors get an email 24 hours before each session, and an email + text 1 hour and
 
 1. **Timer:** free Vercel plans can only run scheduled jobs once a day, so use **cron-job.org** (free):
    create a job for `https://YOUR-SITE/api/cron/reminders`, every **5 minutes**, and under **Advanced → Headers**
-   add `Authorization` = `Bearer YOUR_CRON_SECRET`. Add a second job for `/api/cron/finalize`, every 15 minutes,
-   with the same header. It marks finished sessions, refunds tutor no-shows, and deletes old recordings.
+   add `Authorization` = `Bearer YOUR_CRON_SECRET`. This one job also settles finished sessions, refunds tutor
+   no-shows, and deletes old recordings, so no second job is needed.
 2. **Email:** sign up at **resend.com** → add and verify your domain → create an API key. In Vercel add
    `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `Curie Tutoring <reminders@yourdomain.com>`).
 3. **Texts (optional):** sign up at **twilio.com** → buy a number → complete **A2P 10DLC** registration (required
