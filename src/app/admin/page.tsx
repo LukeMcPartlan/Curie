@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { requireRole } from "@/lib/session";
 import { LocalTime } from "@/components/LocalTime";
 import Link from "next/link";
+import { CronHealth } from "@/components/CronHealth";
 import {
   addAdminAssessment, adminCancelBooking, adminRefund, rejectParentConsent, setBookingOutcome, setTutorStatus,
   verifyParentConsent,
@@ -62,6 +63,8 @@ export default async function AdminPage() {
     <>
       <h1>Admin</h1>
       <p className="row"><Link href="/admin/users">All users →</Link><Link href="/admin/questions">Question bank →</Link><Link href="/admin/recordings">Session recordings →</Link></p>
+
+      <CronHealth />
 
       <h2>Parent consent to verify (under 13)</h2>
       {pendingParents.length === 0 ? <p className="muted">None waiting.</p> : (

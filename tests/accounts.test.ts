@@ -82,3 +82,15 @@ describe("time on task", () => {
     expect(formatDuration(20)).toBe("under 1 min");
   });
 });
+
+import { jobHealth } from "../src/lib/cron-log";
+describe("scheduled job health", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+  const ago = (m: number, ok = true) => ({ startedAt: new Date(now.getTime() - m * 60_000), ok });
+  it("judges the 5-minute timer", () => {
+    expect(jobHealth([], now)).toBe("never");
+    expect(jobHealth([ago(3), ago(8)], now)).toBe("healthy");
+    expect(jobHealth([ago(25)], now)).toBe("late");
+    expect(jobHealth([ago(2, false)], now)).toBe("failing");
+  });
+});
