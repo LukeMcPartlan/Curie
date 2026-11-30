@@ -7,6 +7,7 @@ import type { Provider } from "next-auth/providers";
 import type { Role } from "@prisma/client";
 import { db } from "./db";
 import { minimalDataAdapter } from "./auth-adapter";
+import { emailLoginEnabled, loginCodeMatches, TEST_MODE } from "./test-mode";
 
 declare module "next-auth" {
   interface Session {
@@ -47,14 +48,15 @@ if (process.env.AUTH_APPLE_ID) enabledProviders.push({ id: "apple", name: "Apple
       profile: (p) => emailOnly(p.sub, p.email),
     }),
   );
-// Local development only: sign in by typing an email. Never enable in production.
-if (process.env.DEV_LOGIN === "true" && process.env.NODE_ENV !== "production") enabledProviders.push({ id: "dev", name: "Dev login" }) &&
+// Email-only login for local development (DEV_LOGIN) or a hosted test site (TEST_MODE + access code).
+if (emailLoginEnabled) enabledProviders.push({ id: "dev", name: TEST_MODE ? "Test login" : "Dev login" }) &&
   providers.push(
     Credentials({
       id: "dev",
       name: "Dev login (email only)",
-      credentials: { email: { label: "Email", type: "email" } },
+      credentials: { email: { label: "Email", type: "email" }, code: { label: "Access code", type: "password" } },
       async authorize(c) {
+        if (!loginCodeMatches(String(c?.code ?? ""))) return null;
         const email = String(c?.email ?? "").trim().toLowerCase();
         if (!email.includes("@")) return null;
         const user = await db.user.upsert({ where: { email }, create: { email }, update: {} });

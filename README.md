@@ -116,6 +116,9 @@ email with the `NEXT_PUBLIC_*` variables.
 `/account` → removes email (anonymised), sign-in links, consents/parent info, and learning history. Booking and
 payment rows remain for accounting, unlinked from the person.
 
+## Free online test site
+See **[DEPLOY.md](DEPLOY.md)**: Vercel + Neon, about 15 minutes of clicking, with test-mode login.
+
 ## Production setup checklist
 1. **Postgres** (Neon, Supabase, RDS…) → `DATABASE_URL`, then `npm run db:deploy && npm run db:seed`
 2. **Auth**: `AUTH_SECRET`, plus an OAuth app for each provider. Callback URL:

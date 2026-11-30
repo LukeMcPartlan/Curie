@@ -5,10 +5,12 @@ import "./globals.css";
 import { currentUser } from "@/lib/session";
 import { signOut } from "@/lib/auth";
 import { BUSINESS_NAME, CONTACT_EMAIL } from "@/lib/legal";
+import { TEST_MODE } from "@/lib/test-mode";
 
 export const metadata: Metadata = {
   title: `${BUSINESS_NAME} — Regents & AP Tutoring`,
   description: "Find what to work on, practice real Regents questions, and book a 1-on-1 tutor.",
+  ...(TEST_MODE ? { robots: { index: false, follow: false } } : {}),
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -16,6 +18,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body>
+        {TEST_MODE && (
+          <div className="notice" style={{ borderRadius: 0, margin: 0, textAlign: "center" }}>
+            Test site: payments are simulated, and data may be reset at any time.
+          </div>
+        )}
         <header className="site">
           <Link href="/" className="brand">{BUSINESS_NAME}</Link>
           <nav>

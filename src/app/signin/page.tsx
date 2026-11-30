@@ -1,7 +1,10 @@
+import { redirect } from "next/navigation";
+import { AuthError } from "next-auth";
 import { signIn, enabledProviders } from "@/lib/auth";
+import { loginCodeRequired, TEST_MODE } from "@/lib/test-mode";
 
-export default async function SignIn({ searchParams }: { searchParams: Promise<{ callbackUrl?: string }> }) {
-  const { callbackUrl = "/dashboard" } = await searchParams;
+export default async function SignIn({ searchParams }: { searchParams: Promise<{ callbackUrl?: string; error?: string }> }) {
+  const { callbackUrl = "/dashboard", error } = await searchParams;
   const safeCallback = callbackUrl.startsWith("/") ? callbackUrl : "/dashboard";
   return (
     <div className="card" style={{ maxWidth: 420, margin: "40px auto" }}>
@@ -22,14 +25,24 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         <form
           action={async (fd: FormData) => {
             "use server";
-            await signIn("dev", { email: fd.get("email"), redirectTo: safeCallback });
+            try {
+              await signIn("dev", { email: fd.get("email"), code: fd.get("code") ?? "", redirectTo: safeCallback });
+            } catch (e) {
+              if (e instanceof AuthError) redirect(`/signin?error=1&callbackUrl=${encodeURIComponent(safeCallback)}`);
+              throw e;
+            }
           }}
         >
-          <label htmlFor="email">Dev login (local only)</label>
-          <div className="row">
-            <input id="email" name="email" type="email" required placeholder="you@example.com" />
-            <button type="submit" className="primary">Sign in</button>
-          </div>
+          <label htmlFor="email">{TEST_MODE ? "Test login" : "Dev login (local only)"}</label>
+          <input id="email" name="email" type="email" required placeholder="you@example.com" style={{ width: "100%" }} />
+          {loginCodeRequired && (
+            <>
+              <label htmlFor="code">Access code</label>
+              <input id="code" name="code" type="password" required style={{ width: "100%" }} />
+            </>
+          )}
+          {error && <p className="feedback bad small">That email or access code didn&apos;t work.</p>}
+          <div style={{ marginTop: 10 }}><button type="submit" className="primary">Sign in</button></div>
         </form>
       )}
       {enabledProviders.length === 0 && <p>No sign-in providers are configured. See README.</p>}
