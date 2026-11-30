@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
  * chat in one component. Chat is sent over the room's data channel and is not
  * stored by us.
  */
-export function SessionRoom({ bookingId }: { bookingId: string }) {
+export function SessionRoom({ bookingId, recorded, retentionDays }: { bookingId: string; recorded: boolean; retentionDays: number }) {
   const [conn, setConn] = useState<{ token: string; serverUrl: string } | null>(null);
   const [error, setError] = useState("");
   const [left, setLeft] = useState(false);
@@ -26,6 +26,13 @@ export function SessionRoom({ bookingId }: { bookingId: string }) {
   if (!conn) return <p className="muted">Connecting…</p>;
 
   return (
+    <>
+    {recorded && (
+      <div className="notice" role="status">
+        ● This session is recorded for safety (video, audio, screen, and chat). Recordings are kept {retentionDays} days
+        and are only viewable by Curie Tutoring administrators.
+      </div>
+    )}
     <div className="room" data-lk-theme="default">
       <LiveKitRoom
         token={conn.token}
@@ -39,5 +46,6 @@ export function SessionRoom({ bookingId }: { bookingId: string }) {
         <VideoConference />
       </LiveKitRoom>
     </div>
+    </>
   );
 }

@@ -37,9 +37,44 @@ model User {
   assessments       Assessment[]
   practiceAttempts  PracticeAttempt[]
   reviewTopics      StudentReviewTopic[]
-  bookingsAsStudent Booking[]          @relation("StudentBookings")
+  bookingsAsStudent Booking[]            @relation("StudentBookings")
   reviewsWritten    SessionReview[]
-  adminAssessments  AdminAssessment[]  @relation("AdminAuthor")
+  adminAssessments  AdminAssessment[]    @relation("AdminAuthor")
+  consents          ConsentRecord[]
+  recordingViews    RecordingAccess[]
+  deletedAt         DateTime? // account deleted: email anonymised, learning data removed
+}
+
+// ---------------------------------------------------------------------------
+// Consent (append-only: a new row each time someone accepts a terms version)
+// ---------------------------------------------------------------------------
+
+enum AgeBracket {
+  ADULT // 18+
+  TEEN // 13–17
+  UNDER_13
+}
+
+model ConsentRecord {
+  id               String     @id @default(cuid())
+  userId           String
+  termsVersion     String
+  ageBracket       AgeBracket
+  acceptedTerms    Boolean // Terms of Service + Privacy Policy + Refund Policy
+  recordingConsent Boolean // sessions may be recorded for safety
+  isTutorAgreement Boolean    @default(false)
+  // Minors only: the parent/guardian who gave consent.
+  parentName       String?
+  parentPhone      String?
+  parentAttested   Boolean    @default(false) // "my parent/guardian has given consent"
+  // Under-13 only: an admin confirmed consent directly with the parent (COPPA).
+  parentVerifiedAt DateTime?
+  parentVerifiedBy String?
+  createdAt        DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 // Only the fields needed to link an SSO login to a user. OAuth access/refresh
@@ -108,7 +143,7 @@ enum QuestionSource {
 }
 
 model Question {
-  id          String         @id @default(cuid())
+  id          String   @id @default(cuid())
   courseId    String
   topicId     String
   stem        String // Markdown + LaTeX ($...$)
@@ -116,7 +151,7 @@ model Question {
   answerIndex Int // 0-based index into choices
   imageUrl    String?
   explanation String?
-  active      Boolean        @default(true)
+  active      Boolean  @default(true)
 
   // Citation to the original exam
   source               QuestionSource
@@ -125,8 +160,8 @@ model Question {
   sourceQuestionNumber Int?
   sourceUrl            String?
 
-  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  topic    Topic             @relation(fields: [topicId], references: [id])
+  course   Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  topic    Topic              @relation(fields: [topicId], references: [id])
   answers  AssessmentAnswer[]
   attempts PracticeAttempt[]
 
@@ -285,6 +320,19 @@ model Booking {
   tutorJoinedAt   DateTime?
   createdAt       DateTime      @default(now())
 
+  // Refund policy acknowledged at checkout
+  refundPolicyAcceptedAt DateTime?
+  // Cancellation & refunds
+  cancelledAt            DateTime?
+  cancelledBy            CancelActor?
+  refundedAt             DateTime?
+  refundAmountCents      Int?
+  refundReason           String?
+  stripeRefundId         String?
+  // Recording: id of the egress currently recording this room ("pending" while starting)
+  activeEgressId         String?
+  recordings             Recording[]
+
   student User           @relation("StudentBookings", fields: [studentId], references: [id])
   tutor   TutorProfile   @relation(fields: [tutorId], references: [id])
   topic   Topic          @relation(fields: [topicId], references: [id])
@@ -292,6 +340,60 @@ model Booking {
 
   @@index([tutorId, startsAt])
   @@index([studentId, startsAt])
+}
+
+enum CancelActor {
+  STUDENT
+  TUTOR
+  ADMIN
+  SYSTEM
+}
+
+// ---------------------------------------------------------------------------
+// Session recordings (stored in S3-compatible object storage)
+// ---------------------------------------------------------------------------
+
+enum RecordingStatus {
+  STARTING
+  ACTIVE
+  COMPLETE
+  FAILED
+  DELETED
+}
+
+model Recording {
+  id          String          @id @default(cuid())
+  bookingId   String
+  egressId    String          @unique
+  status      RecordingStatus @default(STARTING)
+  storageKey  String // object key in the recordings bucket
+  sizeBytes   BigInt?
+  durationSec Int?
+  error       String?
+  startedAt   DateTime        @default(now())
+  endedAt     DateTime?
+  retainUntil DateTime? // auto-deleted after this unless legalHold
+  legalHold   Boolean         @default(false) // keep indefinitely (incident under review)
+  holdReason  String?
+  deletedAt   DateTime?
+
+  booking  Booking           @relation(fields: [bookingId], references: [id])
+  accesses RecordingAccess[]
+
+  @@index([bookingId])
+  @@index([retainUntil])
+}
+
+// Audit log: every time an admin views or downloads a recording.
+model RecordingAccess {
+  id          String   @id @default(cuid())
+  recordingId String
+  userId      String
+  action      String // VIEW | HOLD | RELEASE | DELETE
+  createdAt   DateTime @default(now())
+
+  recording Recording @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id])
 }
 
 model SessionReview {

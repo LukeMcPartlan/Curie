@@ -21,8 +21,7 @@ export async function POST(req: Request) {
     const bookingId = s.metadata?.bookingId;
     const paymentIntent = typeof s.payment_intent === "string" ? s.payment_intent : null;
     if (bookingId) {
-      const r = await confirmPayment(bookingId, paymentIntent);
-      if (!r.ok && paymentIntent) await stripe.refunds.create({ payment_intent: paymentIntent });
+      await confirmPayment(bookingId, paymentIntent); // refunds automatically if the slot was lost
     }
   } else if (event.type === "checkout.session.expired") {
     const bookingId = event.data.object.metadata?.bookingId;

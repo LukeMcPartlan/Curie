@@ -12,8 +12,12 @@ if (!files.length) {
   console.error("Usage: npm run import:questions -- <file.json> [...]");
   process.exit(1);
 }
-for (const f of files) {
-  const r = await importQuestionFile(db, JSON.parse(readFileSync(f, "utf8")));
-  console.log(`${f}: imported ${r.count} questions into ${r.course}`);
+async function main() {
+  for (const f of files) {
+    const r = await importQuestionFile(db, JSON.parse(readFileSync(f, "utf8")));
+    console.log(`${f}: imported ${r.count} questions into ${r.course}`);
+  }
+  await db.$disconnect();
 }
-await db.$disconnect();
+
+main();

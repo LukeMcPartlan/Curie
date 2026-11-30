@@ -1,18 +1,24 @@
 import { z } from "zod";
-import { apiUser } from "@/lib/session";
+import { apiOnboardedUser } from "@/lib/consent";
 import { confirmPayment, holdSlot } from "@/lib/booking";
 import { db } from "@/lib/db";
 import { SITE_URL, skipPayment, stripe } from "@/lib/stripe";
-import { handleError, json, unauthorized } from "@/lib/api";
+import { handleError, json } from "@/lib/api";
 
-const Body = z.object({ topicId: z.string(), startsAt: z.string().datetime() });
+const Body = z.object({
+  topicId: z.string(),
+  startsAt: z.string().datetime(),
+  acceptRefundPolicy: z.literal(true, { errorMap: () => ({ message: "Please accept the cancellation & refund policy." }) }),
+});
 
 export async function POST(req: Request) {
-  const user = await apiUser();
-  if (!user) return unauthorized();
+  const auth = await apiOnboardedUser();
+  if (!auth.user) return json({ error: auth.error }, auth.status);
+  const user = auth.user;
   try {
     const { topicId, startsAt } = Body.parse(await req.json());
-    const booking = await holdSlot(user.id, topicId, new Date(startsAt));
+    const held = await holdSlot(user.id, topicId, new Date(startsAt));
+    const booking = await db.booking.update({ where: { id: held.id }, data: { refundPolicyAcceptedAt: new Date() } });
 
     if (!stripe) {
       if (!skipPayment) throw new Error("Payments are not configured.");

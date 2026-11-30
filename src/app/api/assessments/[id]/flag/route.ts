@@ -1,10 +1,11 @@
-import { apiUser } from "@/lib/session";
+import { apiOnboardedUser } from "@/lib/consent";
 import { flagCurrentTopic, getAssessmentView } from "@/lib/assessment/service";
-import { handleError, json, unauthorized } from "@/lib/api";
+import { handleError, json } from "@/lib/api";
 
 export async function POST(_: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await apiUser();
-  if (!user) return unauthorized();
+  const auth = await apiOnboardedUser();
+  if (!auth.user) return json({ error: auth.error }, auth.status);
+  const user = auth.user;
   try {
     const { id } = await params;
     await flagCurrentTopic(user.id, id);

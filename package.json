@@ -1,5 +1,5 @@
 {
-  "name": "tutoring-site",
+  "name": "curie-tutoring",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
+    "@aws-sdk/client-s3": "^3.1181.0",
+    "@aws-sdk/s3-request-presigner": "^3.1181.0",
     "@livekit/components-react": "^2.9.26",
     "@livekit/components-styles": "^1.2.0",
     "@prisma/client": "^6.19.3",

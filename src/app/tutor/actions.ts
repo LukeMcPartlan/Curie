@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
+import { TERMS_VERSION } from "@/lib/legal";
 
 async function myProfile() {
   const u = await requireUser("/tutor");
@@ -19,7 +20,18 @@ const Profile = z.object({
 
 export async function applyOrUpdateProfile(fd: FormData) {
   const u = await requireUser("/tutor");
-  const data = Profile.parse(Object.fromEntries(fd));
+  const data = Profile.parse({ displayName: fd.get("displayName"), bio: fd.get("bio"), timezone: fd.get("timezone") });
+  const existing = await db.tutorProfile.findUnique({ where: { userId: u.id } });
+  if (!existing) {
+    if (fd.get("isAdult") !== "on" || fd.get("acceptedTerms") !== "on" || fd.get("recordingConsent") !== "on")
+      throw new Error("Please confirm all three agreements to apply.");
+    await db.consentRecord.create({
+      data: {
+        userId: u.id, termsVersion: TERMS_VERSION, ageBracket: "ADULT", acceptedTerms: true,
+        recordingConsent: true, isTutorAgreement: true,
+      },
+    });
+  }
   await db.tutorProfile.upsert({ where: { userId: u.id }, create: { userId: u.id, ...data }, update: data });
   if (u.role === "STUDENT") await db.user.update({ where: { id: u.id }, data: { role: "TUTOR" } });
   revalidatePath("/tutor");

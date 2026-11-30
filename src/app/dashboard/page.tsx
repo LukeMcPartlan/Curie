@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/session";
+import { requireOnboarded } from "@/lib/consent";
 import { LocalTime } from "@/components/LocalTime";
 
 export const dynamic = "force-dynamic";
 
 export default async function Dashboard() {
-  const user = await requireUser("/dashboard");
+  const user = await requireOnboarded("/dashboard");
   const [reviewTopics, bookings, assessments] = await Promise.all([
     db.studentReviewTopic.findMany({
       where: { userId: user.id, resolved: false },

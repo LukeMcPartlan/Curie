@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/session";
+import { requireOnboarded } from "@/lib/consent";
 import { PracticeRunner } from "./PracticeRunner";
 
 export default async function PracticePage({ params }: { params: Promise<{ topicId: string }> }) {
   const { topicId } = await params;
-  await requireUser(`/practice/${topicId}`);
+  await requireOnboarded(`/practice/${topicId}`);
   const topic = await db.topic.findUnique({ where: { id: topicId }, include: { course: true } });
   if (!topic) notFound();
   return (

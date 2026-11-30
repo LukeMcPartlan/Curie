@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { computeRating } from "@/lib/rating";
 import { LocalTime } from "@/components/LocalTime";
+import { CancelButton } from "@/components/CancelButton";
 import { addAvailability, applyOrUpdateProfile, removeAvailability, setCourseTopics } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,24 @@ function ProfileForm({ p }: { p?: { displayName: string; bio: string; timezone: 
       <textarea id="bio" name="bio" rows={4} style={{ width: "100%" }} defaultValue={p?.bio} />
       <label htmlFor="timezone">Your timezone</label>
       <input id="timezone" name="timezone" defaultValue={p?.timezone ?? "America/New_York"} />
+      {!p && (
+        <>
+          <label className="check"><input type="checkbox" name="isAdult" required /> I am 18 or older.</label>
+          <label className="check">
+            <input type="checkbox" name="acceptedTerms" required />
+            <span>
+              I agree to the <Link href="/terms" target="_blank">Terms of Service</Link> (including the conduct and
+              safety rules) and the <Link href="/privacy" target="_blank">Privacy Policy</Link>. I will keep all contact
+              with students on the platform.
+            </span>
+          </label>
+          <label className="check">
+            <input type="checkbox" name="recordingConsent" required />
+            <span>I understand and agree that my tutoring sessions may be recorded for student safety and quality review.</span>
+          </label>
+          <p className="small muted">Approved tutors may be asked to complete a background check.</p>
+        </>
+      )}
       <div style={{ marginTop: 10 }}><button className="primary">{p ? "Save profile" : "Apply to tutor"}</button></div>
     </form>
   );
@@ -83,6 +102,11 @@ export default async function TutorPage() {
             <LocalTime iso={b.startsAt.toISOString()} />
           </div>
           <Link className="btn primary" href={`/session/${b.id}`}>Join</Link>
+          <CancelButton
+            bookingId={b.id}
+            label="Cancel"
+            confirmText="Cancel this session? The student will get a full refund. Tutor cancellations are reviewed by the administrator."
+          />
         </div>
       )) : <p className="muted">No upcoming sessions.</p>}
 

@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 
-export function SlotPicker({ topicId }: { topicId: string }) {
+export function SlotPicker({ topicId, cancelHours }: { topicId: string; cancelHours: number }) {
   const [slots, setSlots] = useState<string[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -40,14 +41,23 @@ export function SlotPicker({ topicId }: { topicId: string }) {
         </div>
       ))}
       {error && <p className="feedback bad">{error}</p>}
-      <div className="card row" style={{ position: "sticky", bottom: 8 }}>
+      <div className="card" style={{ position: "sticky", bottom: 8 }}>
+        <label className="check small">
+          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+          <span>
+            I agree to the <a href="/refunds" target="_blank">Cancellation &amp; Refund Policy</a>: full refund if I
+            cancel at least {cancelHours} hours before the session or if my tutor misses it; no refund if I cancel
+            later or miss the session. I understand the session may be recorded for safety.
+          </span>
+        </label>
+        <div className="row">
         <span>{chosen ? new Date(chosen).toLocaleString(undefined, { dateStyle: "full", timeStyle: "short" }) : "Pick a time above"}</span>
         <button
           className="primary"
-          disabled={!chosen || busy}
+          disabled={!chosen || !agreed || busy}
           onClick={async () => {
             setBusy(true); setError("");
-            const r = await fetch("/api/bookings", { method: "POST", body: JSON.stringify({ topicId, startsAt: chosen }) });
+            const r = await fetch("/api/bookings", { method: "POST", body: JSON.stringify({ topicId, startsAt: chosen, acceptRefundPolicy: agreed }) });
             const d = await r.json();
             if (r.ok) window.location.href = d.redirectUrl;
             else { setError(d.error); setBusy(false); fetch(`/api/topics/${topicId}/slots`).then((r) => r.json()).then((d) => setSlots(d.slots)); }
@@ -55,6 +65,7 @@ export function SlotPicker({ topicId }: { topicId: string }) {
         >
           Continue to payment
         </button>
+        </div>
       </div>
     </>
   );

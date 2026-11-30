@@ -1,13 +1,14 @@
 import { z } from "zod";
-import { apiUser } from "@/lib/session";
+import { apiOnboardedUser } from "@/lib/consent";
 import { db } from "@/lib/db";
-import { handleError, json, unauthorized } from "@/lib/api";
+import { handleError, json } from "@/lib/api";
 
 const Body = z.object({ questionId: z.string(), chosenIndex: z.number().int().min(0).max(3) });
 
 export async function POST(req: Request) {
-  const user = await apiUser();
-  if (!user) return unauthorized();
+  const auth = await apiOnboardedUser();
+  if (!auth.user) return json({ error: auth.error }, auth.status);
+  const user = auth.user;
   try {
     const { questionId, chosenIndex } = Body.parse(await req.json());
     const q = await db.question.findUniqueOrThrow({ where: { id: questionId } });

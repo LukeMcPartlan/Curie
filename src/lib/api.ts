@@ -6,7 +6,7 @@ export const json = (data: unknown, status = 200) => NextResponse.json(data, { s
 export const unauthorized = () => json({ error: "Please sign in." }, 401);
 
 export function handleError(e: unknown) {
-  if (e instanceof ZodError) return json({ error: "Invalid request", issues: e.issues }, 400);
+  if (e instanceof ZodError) return json({ error: e.issues[0]?.message ?? "Invalid request", issues: e.issues }, 400);
   if (e instanceof BookingError) return json({ error: e.message }, 409);
   console.error(e);
   return json({ error: e instanceof Error ? e.message : "Something went wrong" }, 400);

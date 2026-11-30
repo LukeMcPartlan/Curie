@@ -1,12 +1,13 @@
-import { apiUser } from "@/lib/session";
+import { apiOnboardedUser } from "@/lib/consent";
 import { db } from "@/lib/db";
 import { citationFor } from "@/lib/assessment/service";
-import { json, unauthorized } from "@/lib/api";
+import { json } from "@/lib/api";
 
 // GET /api/practice/next?topicId=...  — prefers questions the student hasn't practiced recently.
 export async function GET(req: Request) {
-  const user = await apiUser();
-  if (!user) return unauthorized();
+  const auth = await apiOnboardedUser();
+  if (!auth.user) return json({ error: auth.error }, auth.status);
+  const user = auth.user;
   const topicId = new URL(req.url).searchParams.get("topicId") ?? "";
   const recent = await db.practiceAttempt.findMany({
     where: { userId: user.id, question: { topicId } },

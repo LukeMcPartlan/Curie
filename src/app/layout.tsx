@@ -4,9 +4,10 @@ import "katex/dist/katex.min.css";
 import "./globals.css";
 import { currentUser } from "@/lib/session";
 import { signOut } from "@/lib/auth";
+import { BUSINESS_NAME, CONTACT_EMAIL } from "@/lib/legal";
 
 export const metadata: Metadata = {
-  title: "Regents & AP Tutoring",
+  title: `${BUSINESS_NAME} — Regents & AP Tutoring`,
   description: "Find what to work on, practice real Regents questions, and book a 1-on-1 tutor.",
 };
 
@@ -16,11 +17,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en">
       <body>
         <header className="site">
-          <Link href="/" className="brand">Regents &amp; AP Tutoring</Link>
+          <Link href="/" className="brand">{BUSINESS_NAME}</Link>
           <nav>
             {user && <Link href="/dashboard">My work</Link>}
             {user && (user.role === "TUTOR" || user.role === "ADMIN") && <Link href="/tutor">Tutor</Link>}
             {user?.role === "ADMIN" && <Link href="/admin">Admin</Link>}
+            {user && <Link href="/account">Account</Link>}
             {user ? (
               <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}>
                 <button className="small" type="submit">Sign out</button>
@@ -31,6 +33,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </nav>
         </header>
         <main>{children}</main>
+        <footer className="site">
+          <span>© {new Date().getFullYear()} {BUSINESS_NAME}</span>
+          <Link href="/terms">Terms of Service</Link>
+          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/refunds">Cancellation &amp; Refunds</Link>
+          <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
+        </footer>
       </body>
     </html>
   );

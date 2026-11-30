@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/session";
+import { requireOnboarded } from "@/lib/consent";
 import { PRICE_CENTS } from "@/lib/booking";
 import { SESSION_MINUTES } from "@/lib/scheduling";
 import { SlotPicker } from "./SlotPicker";
+import { CANCELLATION_WINDOW_HOURS } from "@/lib/legal";
 
 export default async function BookPage({ params, searchParams }: {
   params: Promise<{ topicId: string }>; searchParams: Promise<{ cancelled?: string }>;
 }) {
   const { topicId } = await params;
   const { cancelled } = await searchParams;
-  await requireUser(`/book/${topicId}`);
+  await requireOnboarded(`/book/${topicId}`);
   const topic = await db.topic.findUnique({ where: { id: topicId }, include: { course: true } });
   if (!topic) notFound();
   return (
@@ -23,7 +24,7 @@ export default async function BookPage({ params, searchParams }: {
         Pick a time — we&apos;ll match you with our highest-rated available tutor for this topic.
       </p>
       {cancelled && <p className="feedback bad">Payment was cancelled, so the time was released.</p>}
-      <SlotPicker topicId={topicId} />
+      <SlotPicker topicId={topicId} cancelHours={CANCELLATION_WINDOW_HOURS} />
     </>
   );
 }

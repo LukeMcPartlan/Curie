@@ -4,7 +4,9 @@ import { z } from "zod";
 import { BookingStatus, TutorStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/session";
-import { recomputeTutorRating, setOutcome } from "@/lib/booking";
+import { cancelBooking, issueRefund, recomputeTutorRating, setOutcome } from "@/lib/booking";
+import { deleteUserData } from "@/lib/account";
+import { deleteRecording, setLegalHold } from "@/lib/recording";
 
 export async function setTutorStatus(fd: FormData) {
   await requireRole("ADMIN");
@@ -32,4 +34,50 @@ export async function setBookingOutcome(fd: FormData) {
   const status = z.nativeEnum(BookingStatus).parse(fd.get("status"));
   await setOutcome(String(fd.get("bookingId")), status);
   revalidatePath("/admin");
+}
+
+// ---- Parent consent verification (students under 13) ----
+export async function verifyParentConsent(fd: FormData) {
+  const admin = await requireRole("ADMIN");
+  await db.consentRecord.updateMany({
+    where: { userId: String(fd.get("userId")), ageBracket: "UNDER_13", parentVerifiedAt: null },
+    data: { parentVerifiedAt: new Date(), parentVerifiedBy: admin.id },
+  });
+  revalidatePath("/admin");
+}
+
+/** Consent could not be confirmed: delete the child's information (COPPA). */
+export async function rejectParentConsent(fd: FormData) {
+  await requireRole("ADMIN");
+  await deleteUserData(String(fd.get("userId")));
+  revalidatePath("/admin");
+}
+
+// ---- Cancellations & refunds ----
+export async function adminCancelBooking(fd: FormData) {
+  await requireRole("ADMIN");
+  await cancelBooking(String(fd.get("bookingId")), "ADMIN");
+  revalidatePath("/admin");
+}
+
+/** Discretionary full refund (e.g. technical problem on our side), without changing the outcome. */
+export async function adminRefund(fd: FormData) {
+  await requireRole("ADMIN");
+  const b = await db.booking.findUniqueOrThrow({ where: { id: String(fd.get("bookingId")) } });
+  await issueRefund(b.id, b.amountCents, String(fd.get("reason") || "Discretionary refund by administrator"));
+  revalidatePath("/admin");
+}
+
+// ---- Recordings ----
+export async function holdRecording(fd: FormData) {
+  const admin = await requireRole("ADMIN");
+  const hold = fd.get("hold") === "true";
+  await setLegalHold(String(fd.get("recordingId")), admin.id, hold, String(fd.get("reason") ?? "") || undefined);
+  revalidatePath("/admin/recordings");
+}
+
+export async function removeRecording(fd: FormData) {
+  const admin = await requireRole("ADMIN");
+  await deleteRecording(String(fd.get("recordingId")), admin.id);
+  revalidatePath("/admin/recordings");
 }

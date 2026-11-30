@@ -1,8 +1,8 @@
-import { requireUser } from "@/lib/session";
+import { requireOnboarded } from "@/lib/consent";
 import { AssessmentRunner } from "./AssessmentRunner";
 
 export default async function AssessPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await requireUser(`/assess/${id}`);
+  await requireOnboarded(`/assess/${id}`);
   return <AssessmentRunner assessmentId={id} />;
 }

@@ -1,4 +1,4 @@
-# Regents & AP Tutoring
+# Curie Tutoring
 
 A for-profit 1-on-1 tutoring site. Students pick a class (NYS Regents or AP, math and
 science) and take an adaptive multiple-choice placement check. Then they practice or
@@ -71,6 +71,51 @@ who joined. `/api/cron/finalize` (run every 15 min) marks each session completed
 no-show, or **tutor no-show** (a missed session, which counts against the rating). Admins
 can override this.
 
+### Consent & onboarding (`src/app/welcome`, `src/lib/consent*.ts`)
+Before using any student feature, a student must:
+* choose an age group: **18+**, **13–17**, or **under 13**
+* if under 18: confirm their parent or guardian consents, and enter the parent's **name and phone**
+* agree to the Terms of Service, Privacy Policy, and Refund Policy
+* acknowledge that **sessions may be recorded for safety**
+
+Under-13 accounts stay locked until an admin calls the parent and clicks **Verified by phone** on `/admin` (COPPA).
+**Not verified — delete** erases the child's data. Consents are append-only `ConsentRecord` rows that store the terms
+version. Bumping `TERMS_VERSION` in `src/lib/legal.ts` makes everyone re-accept. Tutors accept the terms, the
+recording policy, and confirm they're 18+ when they apply. Parent contact details appear only on `/admin`, never
+to tutors.
+
+### Cancellations & refunds (`src/lib/refunds.ts`)
+| Situation | Refund |
+|---|---|
+| Student cancels ≥ 24h before | Full, automatic |
+| Student cancels < 24h before | None (they can still cancel to free the slot) |
+| Student no-show | None |
+| Tutor cancels / tutor no-show | Full, automatic |
+| Admin | Can cancel + refund, or give a discretionary refund |
+
+Students must tick the refund-policy checkbox at checkout; the API rejects bookings without it and stores
+`refundPolicyAcceptedAt`. Refunds go through Stripe with an idempotency key, and a booking can never be refunded twice.
+
+### Session recordings (`src/lib/recording.ts`, `/admin/recordings`)
+* When someone joins a session room, LiveKit **Egress** starts recording the whole room (video, audio, screen
+  share) to an MP4. The file uploads straight to your S3-compatible bucket and never passes through this app.
+* Every recorded session shows a visible "this session is recorded" notice.
+* Recordings auto-delete after `RECORDING_RETENTION_DAYS` (default 30) via the cron, unless an admin places a
+  **hold** (with a reason) for an investigation.
+* Admins view recordings through 15-minute signed links. Every view, hold, and deletion is written to an audit log.
+* Needs: `RECORDING_ENABLED=true`, LiveKit configured with its webhook pointed at `/api/livekit/webhook`, and a
+  bucket. Use AWS S3, or Cloudflare R2 (no download fees). Make the bucket **private**, with server-side
+  encryption enabled.
+
+### Legal pages
+`/terms`, `/privacy`, `/refunds`. These are standard-form documents written to match what the code actually does.
+**Have a New York attorney review them before launch.** Set your legal entity name, address, and contact
+email with the `NEXT_PUBLIC_*` variables.
+
+### Account deletion
+`/account` → removes email (anonymised), sign-in links, consents/parent info, and learning history. Booking and
+payment rows remain for accounting, unlinked from the person.
+
 ## Production setup checklist
 1. **Postgres** (Neon, Supabase, RDS…) → `DATABASE_URL`, then `npm run db:deploy && npm run db:seed`
 2. **Auth**: `AUTH_SECRET`, plus an OAuth app for each provider. Callback URL:
@@ -79,7 +124,10 @@ can override this.
    `checkout.session.completed` and `checkout.session.expired`.
 4. **LiveKit** (Cloud or self-hosted): URL/key/secret. Add a webhook to `/api/livekit/webhook`.
 5. **Cron**: `GET /api/cron/finalize` every 15 minutes with `Authorization: Bearer $CRON_SECRET`
-6. Deploy to any Node host (Vercel, Render, Fly…).
+   (settles sessions, refunds tutor no-shows, purges expired recordings)
+6. **Recording bucket** (private, encrypted) + `RECORDING_*` variables
+7. Fill in `NEXT_PUBLIC_LEGAL_ENTITY`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_MAILING_ADDRESS`, and get the legal pages reviewed
+8. Deploy to any Node host (Vercel, Render, Fly…).
 
 ## Map
 ```

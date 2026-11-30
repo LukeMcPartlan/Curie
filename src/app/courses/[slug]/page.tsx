@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/session";
+import { requireOnboarded } from "@/lib/consent";
 import { STATUS_LABEL } from "@/lib/assessment/service";
 import type { EngineState } from "@/lib/assessment/engine";
 import { StartAssessmentButton } from "@/components/StartAssessmentButton";
@@ -14,7 +14,7 @@ const badgeClass: Record<string, string> = {
 
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const user = await requireUser(`/courses/${slug}`);
+  const user = await requireOnboarded(`/courses/${slug}`);
   const course = await db.course.findUnique({
     where: { slug },
     include: {

@@ -1,6 +1,9 @@
-import { BookingStatus, Prisma } from "@prisma/client";
+import { BookingStatus, CancelActor, Prisma } from "@prisma/client";
 import { db } from "./db";
 import { computeRating } from "./rating";
+import { cancelDecision, outcomeRefundCents } from "./refunds";
+import { stripe } from "./stripe";
+import { purgeExpiredRecordings } from "./recording";
 import {
   BOOKING_HORIZON_DAYS,
   Interval,
@@ -122,8 +125,12 @@ export async function confirmPayment(bookingId: string, stripePaymentId: string 
     },
   });
   if (clash) {
-    await db.booking.update({ where: { id: b.id }, data: { status: "CANCELLED", stripePaymentId } });
-    return { ok: false as const, refund: true };
+    await db.booking.update({
+      where: { id: b.id },
+      data: { status: "CANCELLED", stripePaymentId, cancelledAt: new Date(), cancelledBy: "SYSTEM" },
+    });
+    await issueRefund(b.id, b.amountCents, "Time slot was no longer available when payment completed");
+    return { ok: false as const };
   }
   await db.booking.update({ where: { id: b.id }, data: { status: "CONFIRMED", stripePaymentId } });
   return { ok: true as const };
@@ -147,8 +154,53 @@ export async function recomputeTutorRating(tutorId: string) {
   return r;
 }
 
+/**
+ * Refund a booking through Stripe. Idempotent: a booking is refunded at most
+ * once (the refundedAt column is claimed atomically before calling Stripe).
+ */
+export async function issueRefund(bookingId: string, cents: number, reason: string) {
+  if (cents <= 0) return null;
+  const claim = await db.booking.updateMany({
+    where: { id: bookingId, refundedAt: null },
+    data: { refundedAt: new Date(), refundAmountCents: cents, refundReason: reason },
+  });
+  if (claim.count === 0) return null; // already refunded
+  const b = await db.booking.findUniqueOrThrow({ where: { id: bookingId } });
+  const isRealPayment = b.stripePaymentId && b.stripePaymentId !== "dev-skip";
+  if (!isRealPayment) return "no-payment";
+  if (!stripe) throw new Error("Stripe is not configured; cannot refund.");
+  try {
+    const refund = await stripe.refunds.create(
+      { payment_intent: b.stripePaymentId!, amount: cents, metadata: { bookingId, reason } },
+      { idempotencyKey: `refund-${bookingId}` },
+    );
+    await db.booking.update({ where: { id: bookingId }, data: { stripeRefundId: refund.id } });
+    return refund.id;
+  } catch (e) {
+    // Release the claim so it can be retried.
+    await db.booking.update({ where: { id: bookingId }, data: { refundedAt: null, refundAmountCents: null, refundReason: null } });
+    throw e;
+  }
+}
+
+/** Cancel a confirmed booking, applying the refund policy for whoever is cancelling. */
+export async function cancelBooking(bookingId: string, actor: Exclude<CancelActor, "SYSTEM">) {
+  const b = await db.booking.findUniqueOrThrow({ where: { id: bookingId } });
+  const decision = cancelDecision(b, actor);
+  if (!decision.allowed) throw new BookingError(decision.reason);
+  const updated = await db.booking.updateMany({
+    where: { id: bookingId, status: "CONFIRMED" },
+    data: { status: "CANCELLED", cancelledAt: new Date(), cancelledBy: actor },
+  });
+  if (updated.count === 0) throw new BookingError("This booking was already changed.");
+  await issueRefund(bookingId, decision.refundCents, decision.reason);
+  return decision;
+}
+
 export async function setOutcome(bookingId: string, status: BookingStatus) {
   const b = await db.booking.update({ where: { id: bookingId }, data: { status } });
+  // Tutor missed the session → automatic full refund. Student no-show → no refund.
+  await issueRefund(bookingId, outcomeRefundCents(b, status), "Tutor missed the session");
   await recomputeTutorRating(b.tutorId);
   return b;
 }
@@ -176,5 +228,6 @@ export async function finalizeEndedSessions() {
     where: { status: "PENDING_PAYMENT", holdExpiresAt: { lt: new Date(Date.now() - 60 * 60_000) } },
     data: { status: "EXPIRED" },
   });
-  return ended.length;
+  const purged = await purgeExpiredRecordings();
+  return { finalized: ended.length, recordingsPurged: purged };
 }
