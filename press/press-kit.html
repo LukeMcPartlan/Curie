@@ -1,0 +1,281 @@
+<title>Curie Tutoring Press Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a company's reference sheet for reporters, calm and exact
+   IDEA a scientific plate: the brand presented like a labelled figure in a textbook
+   PICTURE the Curie mark drawn large with leader-line callouts, then real product screens as numbered figures
+   COLOUR white paper, ink #10131a, prussian #0b4f8a leads, carmine #c1121f marks what matters
+   TYPE Literata display + Inter text
+   LAYOUT laptop: plate left 60%, narrow title column right; phone: title, plate, facts */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9ecf2);--muted:light-dark(#55606f,#9aa5b5);--rule:light-dark(#dde2ea,#283040);--blue:light-dark(#0b4f8a,#6aa8e6);--red:light-dark(#c1121f,#ff6b74);--tint:light-dark(#eef4fa,#151d29);--fill:light-dark(#fff1a8,#4a4210)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+h1,h2,h3{font-family:Literata,Georgia,serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(36px,4.6vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);font-weight:600;margin-bottom:18px}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+.top nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-size:14px}
+.top nav a{color:var(--muted);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+.draft{font-size:14px;color:var(--muted);margin-top:10px}
+.fill{background:var(--fill);color:var(--ink);padding:0 4px;border-radius:3px}
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.fig{position:relative;min-height:440px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.figcap{font-size:13px;color:var(--muted);margin-top:8px}
+.figcap b{color:var(--ink);font-family:Literata,Georgia,serif}
+.lede{font-size:19px;line-height:1.5;margin:18px 0 22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:16px;border-top:1px solid var(--rule);padding-top:18px}
+.kpi b{display:block;font-family:Literata,Georgia,serif;font-size:34px;line-height:1;color:var(--blue)}
+.kpi span{font-size:13px;color:var(--muted)}
+.tint{background:var(--tint)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.copybox{border:1px solid var(--rule);background:var(--bg);border-radius:8px;padding:18px 20px}
+.copybox header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.copybox header span{font-weight:600}
+button{font:inherit;font-size:14px;padding:7px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;min-height:36px}
+button:hover{border-color:var(--blue)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:11px 10px;border-bottom:1px solid var(--rule)}
+th{width:30%;font-weight:600}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 28px}
+.shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--rule);border-radius:8px}
+.shot h3{margin-top:12px}
+.shot p{color:var(--muted);font-size:15px}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font:600 14px Inter,sans-serif;margin-right:8px;vertical-align:2px}
+.points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 32px}
+.points h3::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--red);margin-right:10px;vertical-align:1px}
+.points p{color:var(--muted);font-size:15px}
+.release{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:40px}
+.release article{max-width:68ch}
+.release article p{font-size:17px}
+.dateline{font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.tile .art{height:150px;display:grid;place-items:center;padding:20px}
+.tile .art svg{max-height:100%;max-width:100%}
+.tile .meta{padding:10px 12px;font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px;margin-top:22px}
+.sw{border:1px solid var(--rule);border-radius:8px;overflow:hidden;font-size:13px}
+.sw div{height:64px}
+.sw p{margin:0;padding:8px 12px}
+.sw code{font-size:13px;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:26px}
+.rules ul{margin:0;padding-left:20px}
+.rules li{margin:5px 0}
+.faq details{border-bottom:1px solid var(--rule);padding:14px 0}
+.faq summary{font-weight:600;cursor:pointer;font-size:17px}
+.faq details p{margin:10px 0 0;color:var(--muted)}
+.foot{font-size:14px;color:var(--muted)}
+@media(max-width:900px){.hero,.release{grid-template-columns:minmax(0,1fr)}.points{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:340px}}
+@media(max-width:600px){.two,.shots,.points,.rules{grid-template-columns:minmax(0,1fr)}.fig{min-height:380px}th{width:38%}th,td{padding:8px 6px;font-size:14px}}
+</style>
+
+<div class="band top">
+  <svg width="168" height="36" viewBox="0 0 470 100" aria-label="Curie Tutoring"><path d="M76.05 28.15 A34 34 0 1 0 76.05 71.85" fill="none" stroke="var(--blue)" stroke-width="14" stroke-linecap="round"/><circle cx="84" cy="50" r="9" fill="var(--red)"/><text x="116" y="66" font-family="Literata,Georgia,serif" font-size="46"><tspan font-weight="600" fill="var(--ink)">Curie</tspan><tspan dx="10" fill="var(--blue)">Tutoring</tspan></text></svg>
+  <nav><a href="#about">About</a><a href="#facts">Fact sheet</a><a href="#product">Product</a><a href="#release">Press release</a><a href="#brand">Brand assets</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>
+</div>
+
+<section class="band">
+  <div class="wrap hero">
+    <figure style="margin:0">
+      <div class="fig" id="plate"></div>
+      <figcaption class="figcap"><b>Plate 1.</b> The Curie mark: an orbit open on one side, with the student at its centre of attention.</figcaption>
+    </figure>
+    <div>
+      <h1>Curie Tutoring press kit</h1>
+      <p class="lede">One-on-one online tutoring for New York State Regents and AP math and science. A short adaptive check finds exactly what a student needs, then books them with a top-rated tutor.</p>
+      <div class="kpis">
+        <div class="kpi"><b>20</b><span>Regents &amp; AP courses</span></div>
+        <div class="kpi"><b>1</b><span>piece of student data kept: an email</span></div>
+        <div class="kpi"><b>24 h</b><span>free cancellation</span></div>
+      </div>
+      <p class="draft">Draft for review. Items <span class="fill">highlighted like this</span> need details before release.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="about">
+  <div class="wrap">
+    <h2>About Curie Tutoring</h2>
+    <div class="two">
+      <div class="copybox"><header><span>Short boilerplate · 45 words</span><button data-copy="b-short">Copy</button></header>
+        <p id="b-short">Curie Tutoring is a one-on-one online tutoring service for New York State Regents and AP math and science. A short adaptive assessment pinpoints the topics a student is struggling with, then matches them with a vetted, top-rated tutor for a live session on Curie's own platform.</p></div>
+      <div class="copybox"><header><span>Long boilerplate · 120 words</span><button data-copy="b-long">Copy</button></header>
+        <p id="b-long">Curie Tutoring is a one-on-one online tutoring service for New York State Regents and AP math and science. Students choose their class and take a short adaptive assessment that walks the course in order, one question at a time, to find the topics they need to review. They can then practise with exam-style questions, each cited to its source, or book a 60-minute session for a flat fee. Curie assigns the highest-rated available tutor qualified in that topic. Sessions run on Curie's own platform with video, audio, screen sharing and chat. Curie collects nothing about students except an email address. Every tutor is approved by Curie before teaching, and sessions may be recorded for student safety.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="facts">
+  <div class="wrap">
+    <h2>Fact sheet</h2>
+    <div class="scroll"><table>
+      <tr><th>Company</th><td>Curie Tutoring</td></tr>
+      <tr><th>Founded</th><td><span class="fill">Year, city, New York</span></td></tr>
+      <tr><th>Founder</th><td><span class="fill">Founder name and title</span></td></tr>
+      <tr><th>What it does</th><td>Diagnostic assessment, practice and live one-on-one tutoring for Regents and AP math and science</td></tr>
+      <tr><th>Regents courses (9)</th><td>Algebra I, Geometry, Algebra II, Earth and Space Sciences, Life Science: Biology, Chemistry, Physics, plus the older Living Environment and Earth Science exams</td></tr>
+      <tr><th>AP courses (11)</th><td>Precalculus, Calculus AB, Calculus BC, Statistics, Biology, Chemistry, Physics 1, Physics 2, Physics C: Mechanics, Physics C: Electricity &amp; Magnetism, Environmental Science</td></tr>
+      <tr><th>Sessions</th><td>60 minutes, online, with video, audio, screen sharing and chat in the browser</td></tr>
+      <tr><th>Price</th><td>Flat fee per session: <span class="fill">$ amount</span></td></tr>
+      <tr><th>Cancellation</th><td>Full refund if cancelled 24+ hours ahead, or if the tutor cancels or misses the session</td></tr>
+      <tr><th>Student privacy</th><td>Email address only: no names, photos, schools, ads or tracking</td></tr>
+      <tr><th>Safety</th><td>Tutors approved by Curie before teaching; sessions may be recorded and are kept 30 days; parental consent required under 18, verified by phone under 13</td></tr>
+      <tr><th>Website</th><td><span class="fill">Web address</span></td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="band tint" id="product">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="shots">
+      <figure class="shot" style="margin:0"><img src="screen-courses.png" alt="Course picker listing Regents and AP math and science classes"><h3><span class="step">1</span>Pick a class</h3><p>Twenty Regents and AP courses, grouped by exam and subject.</p></figure>
+      <figure class="shot" style="margin:0"><img src="screen-assessment.png" alt="An assessment question on literal equations with four answer choices"><h3><span class="step">2</span>Take the adaptive check</h3><p>One question at a time, in course order. A right answer moves the student forward. Two wrong answers mark the topic for review and step back to check the topic before it. Shown with a demo question; live questions cite their original exam.</p></figure>
+      <figure class="shot" style="margin:0"><img src="screen-results.png" alt="Results table showing each Algebra I topic marked solid, looks good, or review"><h3><span class="step">3</span>See what to work on</h3><p>Every topic is marked as solid or needing review, with practice and booking a click away.</p></figure>
+      <figure class="shot" style="margin:0"><img src="screen-booking.png" alt="Booking screen with open session times and the refund policy checkbox"><h3><span class="step">4</span>Book a tutor</h3><p>The student picks a time and Curie assigns the highest-rated tutor who is free then. Shown with a sample price.</p></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What sets Curie apart</h2>
+    <div class="points">
+      <div><h3>Diagnosis before tutoring</h3><p>Students arrive at their first session knowing which topics need work, so tutoring time goes where it counts.</p></div>
+      <div><h3>Questions with a paper trail</h3><p>Regents practice questions cite the exam, administration and question number they came from.</p></div>
+      <div><h3>Privacy by design</h3><p>A student account holds an email address and nothing else that identifies them. No ads, analytics or trackers.</p></div>
+      <div><h3>Ratings that mean something</h3><p>Tutor ratings combine student reviews, attendance and evaluations by Curie staff. Students are matched with the top-rated tutor free at their time.</p></div>
+      <div><h3>Safety built in</h3><p>Every tutor is approved before teaching. Sessions stay on Curie's platform and may be recorded. Parents give consent for students under 18.</p></div>
+      <div><h3>A fair refund policy</h3><p>Cancel 24 hours ahead for a full refund. If a tutor misses a session, the refund is automatic.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="release">
+  <div class="wrap release">
+    <div><h2>Launch announcement</h2><p class="foot">Draft. The quote must be approved by the founder before release.</p><button data-copy="pr-body">Copy release text</button></div>
+    <article id="pr-body">
+      <h3 style="font-size:24px;margin-bottom:12px">Curie Tutoring launches to help New York students pinpoint and close gaps before Regents and AP exams</h3>
+      <p><span class="dateline"><span class="fill">CITY</span>, N.Y., <span class="fill">DATE</span></span> — Curie Tutoring today launched a one-on-one online tutoring service for New York State Regents and Advanced Placement math and science. Instead of starting with a sales call or an open-ended session, Curie starts with a diagnosis. A short adaptive assessment walks a student through their course in order and identifies the topics they need to review.</p>
+      <p>When a student answers correctly, the assessment moves to the next topic. When they miss two questions on a topic, it marks the topic for review and checks the topic before it, to see whether an earlier skill is the real gap. Students can then practise with exam-style questions or book a 60-minute session with a tutor for that exact topic.</p>
+      <p>“<span class="fill">Founder quote: one or two sentences on why Curie starts with diagnosis and keeps student data to a minimum.</span>” said <span class="fill">Founder name, title</span>.</p>
+      <p>Booking takes one step. Students pick an open time and Curie assigns the highest-rated tutor qualified in that topic who is free. Tutor ratings combine student reviews, attendance and evaluations by Curie staff. Sessions take place on Curie's own platform with video, audio, screen sharing and chat.</p>
+      <p>Curie was built to collect as little as possible about students: an account holds only an email address. The site carries no advertising or tracking. Students under 18 need a parent or guardian's consent, and Curie confirms consent by phone for students under 13. Sessions may be recorded for safety and are deleted after 30 days unless needed for an investigation.</p>
+      <p>Curie Tutoring is available now at <span class="fill">web address</span>, with courses in Algebra I, Geometry, Algebra II, Regents sciences, and eleven AP math and science courses. Sessions are a flat <span class="fill">$ amount</span>, with free cancellation up to 24 hours ahead.</p>
+      <p><b>About Curie Tutoring</b><br>Curie Tutoring is a one-on-one online tutoring service for New York State Regents and AP math and science. A short adaptive assessment pinpoints the topics a student is struggling with, then matches them with a vetted, top-rated tutor for a live session on Curie's own platform.</p>
+      <p><b>Media contact</b><br><span class="fill">Name · email · phone</span></p>
+    </article>
+  </div>
+</section>
+
+<section class="band" id="brand">
+  <div class="wrap">
+    <h2>Brand assets</h2>
+    <div class="tiles">
+      <div class="tile"><div class="art" style="background:#fff"><svg viewBox="0 0 470 100"><path d="M76.05 28.15 A34 34 0 1 0 76.05 71.85" fill="none" stroke="#0B4F8A" stroke-width="14" stroke-linecap="round"/><circle cx="84" cy="50" r="9" fill="#C1121F"/><text x="116" y="66" font-family="Literata,Georgia,serif" font-size="46"><tspan font-weight="600" fill="#10131A">Curie</tspan><tspan dx="10" fill="#0B4F8A">Tutoring</tspan></text></svg></div><div class="meta"><span>Logo</span><a href="curie-logo.svg" target="_blank">SVG</a></div></div>
+      <div class="tile"><div class="art" style="background:#0B4F8A"><svg viewBox="0 0 470 100"><path d="M76.05 28.15 A34 34 0 1 0 76.05 71.85" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><circle cx="84" cy="50" r="9" fill="#C1121F"/><text x="116" y="66" font-family="Literata,Georgia,serif" font-size="46" fill="#fff"><tspan font-weight="600">Curie</tspan><tspan dx="10">Tutoring</tspan></text></svg></div><div class="meta"><span>Logo, reversed</span><a href="curie-logo-white.svg" target="_blank">SVG</a></div></div>
+      <div class="tile"><div class="art" style="background:#fff"><svg viewBox="0 0 100 100" width="96" height="96"><path d="M76.05 28.15 A34 34 0 1 0 76.05 71.85" fill="none" stroke="#0B4F8A" stroke-width="14" stroke-linecap="round"/><circle cx="84" cy="50" r="9" fill="#C1121F"/></svg></div><div class="meta"><span>Mark</span><a href="curie-mark.svg" target="_blank">SVG</a></div></div>
+      <div class="tile"><div class="art" style="background:#10131A"><svg viewBox="0 0 100 100" width="96" height="96"><path d="M76.05 28.15 A34 34 0 1 0 76.05 71.85" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/><circle cx="84" cy="50" r="9" fill="#C1121F"/></svg></div><div class="meta"><span>Mark, reversed</span><a href="curie-mark-white.svg" target="_blank">SVG</a></div></div>
+    </div>
+    <div class="swatches">
+      <div class="sw"><div style="background:#0B4F8A"></div><p><b>Prussian</b> · primary<br><code>#0B4F8A</code></p></div>
+      <div class="sw"><div style="background:#C1121F"></div><p><b>Carmine</b> · accent, sparingly<br><code>#C1121F</code></p></div>
+      <div class="sw"><div style="background:#10131A"></div><p><b>Ink</b> · text<br><code>#10131A</code></p></div>
+      <div class="sw"><div style="background:#FFFFFF"></div><p><b>Paper</b> · background<br><code>#FFFFFF</code></p></div>
+    </div>
+    <div class="rules">
+      <div><h3>Typography</h3><p>Headlines and the wordmark are set in <b style="font-family:Literata,serif">Literata</b>. Body text is set in Inter. Both are free on Google Fonts.</p>
+        <h3 style="margin-top:18px">Writing the name</h3><p>Write "Curie Tutoring" on first mention and "Curie" after that. Not "CURIE", "Curie Tutors", or "CurieTutoring".</p></div>
+      <div><h3>Please don't</h3><ul><li>Recolour, stretch, rotate or outline the logo</li><li>Separate the carmine dot from the orbit, or move it</li><li>Place the full-colour logo on photos or mid-tone backgrounds; use the reversed version</li><li>Crowd it: leave clear space at least the height of the dot on every side</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint" id="faq">
+  <div class="wrap two">
+    <div>
+      <h2>Founder</h2>
+      <div class="copybox"><p><span class="fill">Founder bio, 80–120 words: background in teaching or tutoring, why they started Curie, where they're based.</span></p><p class="foot" style="margin:0"><span class="fill">Headshot: high-resolution photo, 2000 px or larger</span></p></div>
+    </div>
+    <div class="faq">
+      <h2>Questions reporters ask</h2>
+      <details><summary>Who are the tutors?</summary><p>Tutors apply, choose the courses and topics they're prepared to teach, and are approved by Curie before they can be booked. Their ratings combine student reviews, attendance and staff evaluations.</p></details>
+      <details><summary>Why are sessions recorded?</summary><p>To protect students and resolve disputes. A notice appears in every recorded session. Only Curie administrators can view recordings, every view is logged, and recordings are deleted after 30 days unless they're needed for an investigation.</p></details>
+      <details><summary>What do you know about a student?</summary><p>An email address, their age group, their practice and booking history, and, for students under 18, a parent or guardian's name and phone number for consent. No names, photos, schools or tracking.</p></details>
+      <details><summary>Where do the practice questions come from?</summary><p>Regents practice draws on past New York State Regents exams, with each question cited to its exam, administration and number. AP practice questions are written by Curie.</p></details>
+      <details><summary>What if a tutor doesn't show up?</summary><p>Curie records who joins each session. If the tutor never joins, the student is refunded in full automatically, and the missed session counts against the tutor's rating.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap two">
+    <div><h2>Media contact</h2><p><span class="fill">Name</span><br><span class="fill">Email address</span><br><span class="fill">Phone number</span></p></div>
+    <div class="foot"><p>Regents Examinations are administered by the New York State Education Department, which is not affiliated with Curie Tutoring and does not endorse it. AP® is a trademark registered by the College Board, which is not affiliated with and does not endorse Curie Tutoring.</p><p>Screenshots show the Curie Tutoring product in development.</p></div>
+  </div>
+</section>
+
+<script>
+{
+  const plate = document.getElementById('plate');
+  const draw = () => {
+    const W = plate.clientWidth, H = plate.clientHeight;
+    const narrow = W < 520;
+    const r = Math.min(W * (narrow ? 0.26 : 0.2), H * (narrow ? 0.27 : 0.3));
+    const cx = narrow ? W * 0.5 : W * 0.58, cy = narrow ? H * 0.4 : H * 0.48;
+    const sw = r * 0.41, a = 40 * Math.PI / 180;
+    const x1 = cx + r * Math.cos(a), yTop = cy - r * Math.sin(a), yBot = cy + r * Math.sin(a);
+    const dot = { x: cx + r * 1.24, y: cy, rr: r * 0.265 };
+    const label = (x, y, anchor, title, sub) =>
+      `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Literata,Georgia,serif" font-size="16" font-weight="600" fill="var(--ink)">${title}</text>` +
+      `<text x="${x}" y="${y + 20}" text-anchor="${anchor}" font-size="14" fill="var(--muted)">${sub}</text>`;
+    // callout: dot on target → elbow → label line; text sits below the label line
+    const callout = (tx, ty, ex, ey, lx, anchor, title, sub) =>
+      `<circle cx="${tx}" cy="${ty}" r="3.5" fill="var(--ink)"/>` +
+      `<polyline points="${tx},${ty} ${ex},${ey} ${lx},${ey}" fill="none" stroke="var(--ink)" stroke-width="1"/>` +
+      label(lx, ey + 22, anchor, title, sub);
+    const orbitX = cx - r - sw / 2, dotX = dot.x + dot.rr;
+    const callouts = narrow
+      ? callout(orbitX, cy, orbitX, H - 54, 8, 'start', 'The orbit', 'A course, start to finish') +
+        callout(dotX, cy, dotX, H - 54, W - 8, 'end', 'The student', 'In carmine')
+      : callout(orbitX, cy, orbitX - 20, cy - 34, 12, 'start', 'The orbit', 'A course, first topic to last') +
+        callout(dotX, cy, dotX + 12, cy + r + 4, W - 8, 'end', 'The student', 'In carmine, set in the opening');
+    const ticks = Array.from({ length: 36 }, (_, i) => {
+      const t = i * 10 * Math.PI / 180, R1 = r + sw * 0.5 + 10, R2 = R1 + (i % 3 ? 5 : 11);
+      return `<line x1="${cx + R1 * Math.cos(t)}" y1="${cy + R1 * Math.sin(t)}" x2="${cx + R2 * Math.cos(t)}" y2="${cy + R2 * Math.sin(t)}" stroke="var(--rule)" stroke-width="1.5"/>`;
+    }).join('');
+    plate.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The Curie Tutoring mark with labelled parts">
+      <style>text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}</style>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--rule)" stroke-dasharray="3 6"/>
+      ${ticks}
+      <path d="M${x1} ${yTop} A${r} ${r} 0 1 0 ${x1} ${yBot}" fill="none" stroke="var(--blue)" stroke-width="${sw}" stroke-linecap="round"/>
+      <circle cx="${dot.x}" cy="${dot.y}" r="${dot.rr}" fill="var(--red)"/>
+      ${callouts}
+    </svg>`;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(plate);
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const el = document.getElementById(btn.dataset.copy);
+      const old = btn.textContent;
+      try { await navigator.clipboard.writeText(el.innerText.trim()); btn.textContent = 'Copied'; }
+      catch { btn.textContent = 'Select and copy'; }
+      setTimeout(() => { btn.textContent = old; }, 1800);
+    });
+  });
+}
+</script>
