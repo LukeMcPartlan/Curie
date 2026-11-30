@@ -3,6 +3,8 @@ import { requireRole } from "@/lib/session";
 import { LocalTime } from "@/components/LocalTime";
 import Link from "next/link";
 import { CronHealth } from "@/components/CronHealth";
+import { TestEmailForm } from "@/components/TestEmailForm";
+import { emailConfigured } from "@/lib/notify";
 import {
   addAdminAssessment, adminCancelBooking, adminRefund, rejectParentConsent, setBookingOutcome, setTutorStatus,
   verifyParentConsent,
@@ -13,7 +15,7 @@ const money = (c: number | null) => `$${((c ?? 0) / 100).toFixed(2)}`;
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
   const [pendingParents, upcoming, tutors, needsOutcome, coverage] = await Promise.all([
     // Latest consent per under-13 student still awaiting verification
     db.consentRecord.findMany({
@@ -65,6 +67,7 @@ export default async function AdminPage() {
       <p className="row"><Link href="/admin/users">All users →</Link><Link href="/admin/questions">Question bank →</Link><Link href="/admin/recordings">Session recordings →</Link></p>
 
       <CronHealth />
+      <TestEmailForm defaultTo={admin.email} configured={emailConfigured} from={process.env.EMAIL_FROM ?? ""} />
 
       <h2>Parent consent to verify (under 13)</h2>
       {pendingParents.length === 0 ? <p className="muted">None waiting.</p> : (
