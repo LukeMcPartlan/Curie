@@ -21,6 +21,10 @@ export default async function QuestionsAdmin({ searchParams }: {
     include: { _count: { select: { questions: true } } },
   });
   const course = courses.find((c) => c.slug === sp.course) ?? courses.find((c) => c.slug === "regents-algebra-1") ?? courses[0];
+  const coverage = await db.course.findMany({
+    orderBy: { name: "asc" },
+    include: { topics: { include: { _count: { select: { questions: { where: { active: true } } } } } } },
+  });
   const topics = await db.topic.findMany({
     where: { courseId: course.id },
     orderBy: { order: "asc" },
@@ -58,8 +62,20 @@ export default async function QuestionsAdmin({ searchParams }: {
 
   return (
     <>
-      <div className="small"><Link href="/admin">← Admin</Link></div>
       <h1>Question bank</h1>
+      <details className="card">
+        <summary><strong>Coverage by course</strong> <span className="small muted">— questions loaded and topics still empty</span></summary>
+        <table style={{ marginTop: 8 }}>
+          <thead><tr><th>Course</th><th>Questions</th><th>Topics with no questions</th></tr></thead>
+          <tbody>
+            {coverage.map((c) => {
+              const total = c.topics.reduce((n, t) => n + t._count.questions, 0);
+              const empty = c.topics.filter((t) => t._count.questions === 0).length;
+              return <tr key={c.id}><td>{c.name}</td><td>{total}</td><td>{empty} / {c.topics.length}</td></tr>;
+            })}
+          </tbody>
+        </table>
+      </details>
 
       <div className="row" style={{ marginBottom: 12 }}>
         {courses.map((c) => (

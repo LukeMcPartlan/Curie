@@ -39,7 +39,6 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <div className="small"><Link href="/admin">← Admin</Link></div>
       <h1>Users</h1>
       <div className="row" style={{ marginBottom: 12 }}>
         <Link className={`btn small ${!role ? "primary" : ""}`} href={href({ role: undefined, page: undefined })}>All ({counts.reduce((n, c) => n + c._count, 0)})</Link>

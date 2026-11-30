@@ -102,7 +102,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           <p className="small muted">
             Status {u.tutorProfile.status.toLowerCase()} · Matching rating ★ {u.tutorProfile.aggregateRating.toFixed(2)} ·
             {" "}{u.tutorProfile.phone ? `Phone ${u.tutorProfile.phone}${u.tutorProfile.smsOptIn ? " (texts on)" : ""}` : "No phone"} ·
-            {" "}<Link href="/admin">Approve, suspend, or assess on the Admin page</Link>
+            {" "}<Link href="/admin/tutors">Approve, suspend, or assess on the Tutors page</Link>
           </p>
           <TutorStats tutorId={u.tutorProfile.id} showLive />
         </>

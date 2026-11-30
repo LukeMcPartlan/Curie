@@ -29,7 +29,6 @@ export default async function RecordingsPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <div className="small"><Link href="/admin">← Admin</Link></div>
       <h1>Session recordings</h1>
       {!recordingConfigured && (
         <p className="feedback bad">
