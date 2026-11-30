@@ -21,7 +21,7 @@ export async function studentConsentState(userId: string): Promise<ConsentState>
  */
 export async function requireOnboarded(callbackUrl: string) {
   const user = await requireUser(callbackUrl);
-  if (user.role !== "STUDENT") return user;
+  if (user.role !== "STUDENT" && user.role !== "PARENT") return user;
   const s = await studentConsentState(user.id);
   if (s.state !== "OK") redirect(`/welcome?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   return user;

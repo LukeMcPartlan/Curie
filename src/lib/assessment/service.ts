@@ -137,12 +137,12 @@ async function step(userId: string, assessmentId: string, event: EngineEvent) {
   return a;
 }
 
-export async function answer(userId: string, assessmentId: string, questionId: string, chosenIndex: number) {
+export async function answer(userId: string, assessmentId: string, questionId: string, chosenIndex: number, durationMs?: number | null) {
   const a = await db.assessment.findFirst({ where: { id: assessmentId, userId, status: "IN_PROGRESS" } });
   if (!a || a.currentQuestionId !== questionId) throw new Error("That question is not the current one");
   const q = await db.question.findUniqueOrThrow({ where: { id: questionId } });
   const correct = chosenIndex === q.answerIndex;
-  await db.assessmentAnswer.create({ data: { assessmentId, questionId, chosenIndex, correct } });
+  await db.assessmentAnswer.create({ data: { assessmentId, questionId, chosenIndex, correct, durationMs: durationMs ?? null } });
   await step(userId, assessmentId, { type: "ANSWER", questionId, correct });
   return { correct };
 }

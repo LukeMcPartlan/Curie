@@ -17,7 +17,21 @@ export async function POST(req: Request) {
     const bookingId = event.room.name;
     const field = event.participant.identity.startsWith("tutor:") ? "tutorJoinedAt" : "studentJoinedAt";
     await db.booking.updateMany({ where: { id: bookingId, [field]: null }, data: { [field]: new Date() } });
+    if (field === "studentJoinedAt")
+      await db.booking.updateMany({ where: { id: bookingId, studentInRoomSince: null }, data: { studentInRoomSince: new Date() } });
     await startRecording(bookingId);
+  }
+
+  // Student left: add the time they were in the room (for parents' "time in lessons").
+  if (event.event === "participant_left" && event.room?.name && event.participant?.identity?.startsWith("student:")) {
+    const b = await db.booking.findUnique({ where: { id: event.room.name }, select: { studentInRoomSince: true } });
+    if (b?.studentInRoomSince) {
+      const secs = Math.max(0, Math.min(4 * 3600, Math.round((Date.now() - b.studentInRoomSince.getTime()) / 1000)));
+      await db.booking.update({
+        where: { id: event.room.name },
+        data: { studentSecondsInRoom: { increment: secs }, studentInRoomSince: null },
+      });
+    }
   }
 
   if (event.event.startsWith("egress_") && event.egressInfo) {

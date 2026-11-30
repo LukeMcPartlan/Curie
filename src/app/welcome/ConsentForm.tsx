@@ -3,9 +3,11 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveConsent, type ConsentFormState } from "./actions";
 
-export function ConsentForm({ callbackUrl, retentionDays, isUpdate }: { callbackUrl: string; retentionDays: number; isUpdate: boolean }) {
+export function ConsentForm({ callbackUrl, retentionDays, isUpdate, defaultAccountType = "" }: { callbackUrl: string; retentionDays: number; isUpdate: boolean; defaultAccountType?: string }) {
   const [state, action, pending] = useActionState<ConsentFormState, FormData>(saveConsent, { errors: [] });
   const [age, setAge] = useState("");
+  const [accountType, setAccountType] = useState(defaultAccountType);
+  const isParent = accountType === "PARENT";
   // Controlled fields so values survive a server-side validation error.
   const [f, setF] = useState({ parentAttested: false, parentName: "", parentPhone: "", acceptedTerms: false, recordingConsent: false });
   const check = (k: keyof typeof f) => ({ checked: f[k] as boolean, onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.checked }) });
@@ -17,6 +19,26 @@ export function ConsentForm({ callbackUrl, retentionDays, isUpdate }: { callback
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
       {isUpdate && <p className="feedback bad">Our policies have changed. Please review and accept them to continue.</p>}
 
+      <fieldset style={{ border: 0, padding: 0, margin: "0 0 14px" }}>
+        <legend><strong>Who is this account for?</strong></legend>
+        <label className="check">
+          <input type="radio" name="accountType" value="STUDENT" required checked={accountType === "STUDENT"} onChange={() => setAccountType("STUDENT")} />
+          <span>I&apos;m a <strong>student</strong></span>
+        </label>
+        <label className="check">
+          <input type="radio" name="accountType" value="PARENT" required checked={isParent} onChange={() => setAccountType("PARENT")} />
+          <span>I&apos;m a <strong>parent or guardian</strong>. I want to follow my student&apos;s progress.</span>
+        </label>
+      </fieldset>
+
+      {isParent && (
+        <label className="check">
+          <input type="checkbox" name="parentSelfAttest" required />
+          <span>I am 18 or older, and I am the parent or legal guardian of any student I link to this account.</span>
+        </label>
+      )}
+
+      {accountType === "STUDENT" && (<>
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
         <legend><strong>How old are you?</strong></legend>
         {[
@@ -54,6 +76,7 @@ export function ConsentForm({ callbackUrl, retentionDays, isUpdate }: { callback
           <input id="parentPhone" name="parentPhone" type="tel" required placeholder="(555) 555-5555" autoComplete="off" {...text("parentPhone")} />
         </div>
       )}
+      </>)}
 
       <hr style={{ border: 0, borderTop: "1px solid var(--border)", margin: "16px 0" }} />
       <label className="check">

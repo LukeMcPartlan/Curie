@@ -66,3 +66,16 @@ footer.site a { color: var(--muted); }
 .stem th, .stem td { border: 1px solid var(--border); padding: 6px 12px; text-align: center; }
 @media (max-width: 560px) { .choices.picture { grid-template-columns: minmax(0, 1fr); } }
 .choice:disabled { opacity: 1; cursor: default; }
+/* Topic squares */
+.squares { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+.sq { display: inline-block; width: 26px; height: 26px; border-radius: 5px; border: 1.5px solid var(--border); background: var(--surface); vertical-align: middle; }
+a.sq:hover, a.sq:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sq.green { background: #2e9e5b; border-color: #2e9e5b; }
+.sq.yellow { background: #f2c230; border-color: #e0b21f; }
+.sq.red { background: #d64541; border-color: #d64541; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.legend .sq { width: 14px; height: 14px; border-radius: 3px; margin-right: 4px; }
+.class-card h3 { margin: 0; font-size: 1.1rem; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 10px; }
+.stat-row .card { margin: 0; }
+.stat-row strong { display: block; font-size: 1.4rem; }

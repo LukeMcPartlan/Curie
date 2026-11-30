@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 
-export function SlotPicker({ topicId, cancelHours }: { topicId: string; cancelHours: number }) {
+export function SlotPicker({ topicId, cancelHours, contextQuestionId }: { topicId: string; cancelHours: number; contextQuestionId?: string }) {
   const [slots, setSlots] = useState<string[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,7 +57,7 @@ export function SlotPicker({ topicId, cancelHours }: { topicId: string; cancelHo
           disabled={!chosen || !agreed || busy}
           onClick={async () => {
             setBusy(true); setError("");
-            const r = await fetch("/api/bookings", { method: "POST", body: JSON.stringify({ topicId, startsAt: chosen, acceptRefundPolicy: agreed }) });
+            const r = await fetch("/api/bookings", { method: "POST", body: JSON.stringify({ topicId, startsAt: chosen, acceptRefundPolicy: agreed, contextQuestionId }) });
             const d = await r.json();
             if (r.ok) window.location.href = d.redirectUrl;
             else { setError(d.error); setBusy(false); fetch(`/api/topics/${topicId}/slots`).then((r) => r.json()).then((d) => setSlots(d.slots)); }

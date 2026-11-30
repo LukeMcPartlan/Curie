@@ -21,6 +21,7 @@ datasource db {
 
 enum Role {
   STUDENT
+  PARENT
   TUTOR
   ADMIN
 }
@@ -41,6 +42,9 @@ model User {
   reviewsWritten    SessionReview[]
   adminAssessments  AdminAssessment[]    @relation("AdminAuthor")
   consents          ConsentRecord[]
+  childLinks        ParentLink[]         @relation("ParentOf")
+  parentLinks       ParentLink[]         @relation("ChildOf")
+  parentLinkCodes   ParentLinkCode[]
   recordingViews    RecordingAccess[]
   deletedAt         DateTime? // account deleted: email anonymised, learning data removed
 }
@@ -63,6 +67,7 @@ model ConsentRecord {
   acceptedTerms    Boolean // Terms of Service + Privacy Policy + Refund Policy
   recordingConsent Boolean // sessions may be recorded for safety
   isTutorAgreement Boolean    @default(false)
+  isParentAccount  Boolean    @default(false) // a parent/guardian signing up for their own account
   // Minors only: the parent/guardian who gave consent.
   parentName       String?
   parentPhone      String?
@@ -159,11 +164,12 @@ model Question {
   sourceQuestionNumber Int?
   sourceUrl            String?
 
-  course   Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  topic    Topic              @relation(fields: [topicId], references: [id])
-  answers  AssessmentAnswer[]
-  attempts PracticeAttempt[]
-  images   QuestionImage[]
+  course              Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  topic               Topic              @relation(fields: [topicId], references: [id])
+  answers             AssessmentAnswer[]
+  attempts            PracticeAttempt[]
+  images              QuestionImage[]
+  requestedInBookings Booking[]
 
   @@unique([courseId, sourceExam, sourceAdministration, sourceQuestionNumber])
   @@index([topicId, active])
@@ -221,6 +227,7 @@ model AssessmentAnswer {
   questionId   String
   chosenIndex  Int
   correct      Boolean
+  durationMs   Int? // time spent on the question (capped; see src/lib/time.ts)
   createdAt    DateTime @default(now())
 
   assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
@@ -252,6 +259,7 @@ model PracticeAttempt {
   questionId  String
   chosenIndex Int
   correct     Boolean
+  durationMs  Int?
   createdAt   DateTime @default(now())
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -287,6 +295,12 @@ model TutorProfile {
   bookings         Booking[]
   reviews          SessionReview[]
   adminAssessments AdminAssessment[]
+
+  // Session reminders. Texts need an explicit opt-in (TCPA).
+  phone          String? // E.164, e.g. +15185550142
+  smsOptIn       Boolean   @default(false)
+  smsOptInAt     DateTime?
+  emailReminders Boolean   @default(true)
 }
 
 model TutorTopic {
@@ -349,9 +363,17 @@ model Booking {
   refundAmountCents      Int?
   refundReason           String?
   stripeRefundId         String?
+  // The question the student was working on when they asked for a tutor (shown to the tutor)
+  contextQuestionId      String?
+  contextQuestion        Question?         @relation(fields: [contextQuestionId], references: [id], onDelete: SetNull)
+  // Time the student spent in the session room (from LiveKit join/leave events)
+  studentInRoomSince     DateTime?
+  studentSecondsInRoom   Int               @default(0)
+  notifications          NotificationLog[]
+
   // Recording: id of the egress currently recording this room ("pending" while starting)
-  activeEgressId         String?
-  recordings             Recording[]
+  activeEgressId String?
+  recordings     Recording[]
 
   student User           @relation("StudentBookings", fields: [studentId], references: [id])
   tutor   TutorProfile   @relation(fields: [tutorId], references: [id])
@@ -440,4 +462,58 @@ model AdminAssessment {
 
   tutor TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
   admin User         @relation("AdminAuthor", fields: [adminId], references: [id])
+}
+
+// ---------------------------------------------------------------------------
+// Parents
+// ---------------------------------------------------------------------------
+
+// A parent/guardian account linked to a student. Created when the parent
+// enters a one-time code the student generated (so the student agrees).
+model ParentLink {
+  id        String   @id @default(cuid())
+  parentId  String
+  studentId String
+  label     String? // nickname the parent gives this student (only the parent sees it)
+  createdAt DateTime @default(now())
+
+  parent  User @relation("ParentOf", fields: [parentId], references: [id], onDelete: Cascade)
+  student User @relation("ChildOf", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, studentId])
+}
+
+model ParentLinkCode {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  studentId String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------------------
+// Notifications (each reminder is sent at most once per booking and channel)
+// ---------------------------------------------------------------------------
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+}
+
+model NotificationLog {
+  id        String              @id @default(cuid())
+  bookingId String
+  kind      String // REMINDER_24H | REMINDER_1H | REMINDER_15M
+  channel   NotificationChannel
+  recipient String
+  status    String // SENT | FAILED | SKIPPED
+  error     String?
+  createdAt DateTime            @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, kind, channel])
 }

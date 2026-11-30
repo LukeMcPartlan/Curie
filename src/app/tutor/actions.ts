@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { TERMS_VERSION } from "@/lib/legal";
+import { normalizePhone } from "@/lib/consent-rules";
 
 async function myProfile() {
   const u = await requireUser("/tutor");
@@ -65,5 +66,24 @@ export async function addAvailability(fd: FormData) {
 export async function removeAvailability(fd: FormData) {
   const p = await myProfile();
   await db.availabilityRule.deleteMany({ where: { id: String(fd.get("id")), tutorId: p.id } });
+  revalidatePath("/tutor");
+}
+
+export async function setReminderPrefs(fd: FormData) {
+  const p = await myProfile();
+  const smsOptIn = fd.get("smsOptIn") === "on";
+  const rawPhone = String(fd.get("phone") ?? "").trim();
+  const phone = rawPhone ? normalizePhone(rawPhone) : null;
+  if (rawPhone && !phone) throw new Error("Enter a valid 10-digit US phone number.");
+  if (smsOptIn && !phone) throw new Error("Add a phone number to get text reminders.");
+  await db.tutorProfile.update({
+    where: { id: p.id },
+    data: {
+      phone,
+      emailReminders: fd.get("emailReminders") === "on",
+      smsOptIn,
+      smsOptInAt: smsOptIn ? (p.smsOptIn ? p.smsOptInAt : new Date()) : null,
+    },
+  });
   revalidatePath("/tutor");
 }

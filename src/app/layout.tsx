@@ -26,9 +26,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="site">
           <Link href="/" className="brand">{BUSINESS_NAME}</Link>
           <nav>
-            {user && <Link href="/dashboard">My work</Link>}
-            {user && (user.role === "TUTOR" || user.role === "ADMIN") && <Link href="/tutor">Tutor</Link>}
+            {user?.role === "STUDENT" && <Link href="/dashboard">My work</Link>}
+            {user?.role === "PARENT" && <Link href="/parent">My students</Link>}
+            {user?.role === "TUTOR" && <Link href="/tutor">Tutor dashboard</Link>}
+            {user?.role === "TUTOR" && <Link href="/tutor/stats">My stats</Link>}
             {user?.role === "ADMIN" && <Link href="/admin">Admin</Link>}
+            {user?.role === "ADMIN" && <Link href="/admin/users">Users</Link>}
+            {user?.role === "ADMIN" && <Link href="/admin/questions">Questions</Link>}
             {user && <Link href="/account">Account</Link>}
             {user ? (
               <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}>

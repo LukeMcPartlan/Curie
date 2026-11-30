@@ -93,8 +93,8 @@ export default function Terms() {
         By booking or joining a session, you (and, for minors, your parent or guardian) consent to this recording. A
         notice is shown in every session that is recorded. Recordings are kept for {RECORDING_RETENTION_DAYS} days and
         then deleted. We keep a recording longer only if it is needed to investigate a safety concern, complaint, or
-        legal matter. Only authorized {BUSINESS_NAME} administrators can access recordings, and each access is logged.
-        Tutors and students cannot download recordings. Participants may not make their own recordings of a session
+        legal matter. Recordings can be viewed by authorized {BUSINESS_NAME} administrators and by a parent or guardian
+        the student has linked to their account; each view is logged. Tutors and students cannot download recordings. Participants may not make their own recordings of a session
         without everyone&apos;s consent. See our <Link href="/privacy#recordings">Privacy Policy</Link> for details.
       </p>
 

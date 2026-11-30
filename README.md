@@ -71,6 +71,28 @@ who joined. `/api/cron/finalize` (run every 15 min) marks each session completed
 no-show, or **tutor no-show** (a missed session, which counts against the rating). Admins
 can override this.
 
+### Account types
+| Type | How they join | What they see |
+|---|---|---|
+| **Student** | Sign in → "I'm a student" (age + parent consent if under 18) | My classes with colored topic squares → topic pages with practice and **Request a tutor** on every question; sessions |
+| **Parent** | Sign in → "I'm a parent or guardian", then enter a link code from their student's Account page | Each linked student's squares, time on questions and in sessions, session history, and recordings (each view logged) |
+| **Tutor** | Apply at `/tutor`, approved by an admin | Availability, topics, scheduled sessions (with the question the student asked about), reminder settings, **My stats** |
+| **Admin** | Email listed in `ADMIN_EMAILS` | Everything: **Users** directory with a page for every account, tutors, sessions, refunds, recordings, question bank |
+
+**Topic squares** (`src/lib/mastery.ts`): green = 4 of the last 5 answers correct (or passed in the assessment);
+red = missed/flagged in the assessment or under 50% recently; yellow = in progress; blank = not started. Mastering a
+topic in practice clears its review flag.
+
+**Tutor stats** (`src/lib/tutor-stats.ts`): sessions per class and per topic; review average and written feedback
+per class update only after every 10 completed sessions in that class, with feedback in scrambled order, so tutors
+can't tell which student said what. Admins also see live figures.
+
+**Reminders** (`src/lib/reminders.ts`, `/api/cron/reminders`): 24 h email; 1 h and 15 min email + text. Each is
+sent at most once. Texts only go to tutors who opted in with a phone number. Setup is in DEPLOY.md.
+
+**Time tracking:** each question's time on screen (capped at 5 minutes) and time in session rooms (from video
+join/leave events).
+
 ### Consent & onboarding (`src/app/welcome`, `src/lib/consent*.ts`)
 Before using any student feature, a student must:
 * choose an age group: **18+**, **13–17**, or **under 13**

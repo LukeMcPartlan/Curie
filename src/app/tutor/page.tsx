@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
-import { computeRating } from "@/lib/rating";
 import { LocalTime } from "@/components/LocalTime";
 import { CancelButton } from "@/components/CancelButton";
-import { addAvailability, applyOrUpdateProfile, removeAvailability, setCourseTopics } from "./actions";
+import { addAvailability, applyOrUpdateProfile, removeAvailability, setCourseTopics, setReminderPrefs } from "./actions";
+import { Markdown } from "@/components/Markdown";
+import { emailConfigured, smsConfigured } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
 const DAYS = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -32,7 +33,7 @@ function ProfileForm({ p }: { p?: { displayName: string; bio: string; timezone: 
           </label>
           <label className="check">
             <input type="checkbox" name="recordingConsent" required />
-            <span>I understand and agree that my tutoring sessions may be recorded for student safety and quality review.</span>
+            <span>I understand and agree that my tutoring sessions may be recorded for student safety and quality review, and that recordings can be viewed by Curie administrators and by the student&apos;s linked parent or guardian.</span>
           </label>
           <p className="small muted">Approved tutors may be asked to complete a background check.</p>
         </>
@@ -49,11 +50,9 @@ export default async function TutorPage() {
     include: {
       topics: true,
       availability: { orderBy: [{ dayOfWeek: "asc" }, { startMinute: "asc" }] },
-      reviews: { select: { rating: true } },
-      adminAssessments: { orderBy: { createdAt: "desc" }, select: { score: true } },
       bookings: {
         where: { status: { in: ["CONFIRMED", "COMPLETED", "STUDENT_NO_SHOW", "TUTOR_NO_SHOW"] } },
-        include: { topic: { include: { course: true } } },
+        include: { topic: { include: { course: true } }, contextQuestion: { select: { stem: true, sourceExam: true, sourceAdministration: true, sourceQuestionNumber: true } } },
         orderBy: { startsAt: "asc" },
       },
     },
@@ -73,12 +72,8 @@ export default async function TutorPage() {
   const mine = new Set(p.topics.map((t) => t.topicId));
   const now = new Date();
   const upcoming = p.bookings.filter((b) => b.status === "CONFIRMED" && b.endsAt > now);
-  const r = computeRating({
-    reviewScores: p.reviews.map((x) => x.rating),
-    adminScores: p.adminAssessments.map((x) => x.score),
-    heldSessions: p.bookings.filter((b) => b.status === "COMPLETED" || b.status === "STUDENT_NO_SHOW").length,
-    missedSessions: p.bookings.filter((b) => b.status === "TUTOR_NO_SHOW").length,
-  });
+  const completed = p.bookings.filter((b) => b.status === "COMPLETED").length;
+  const missed = p.bookings.filter((b) => b.status === "TUTOR_NO_SHOW").length;
 
   return (
     <>
@@ -86,12 +81,13 @@ export default async function TutorPage() {
       {p.status === "PENDING" && <p className="feedback bad">Your application is awaiting administrator approval. You can set up topics and availability now.</p>}
       {p.status === "SUSPENDED" && <p className="feedback bad">Your account is suspended and can&apos;t receive bookings.</p>}
 
-      <div className="card">
-        <strong>Rating: {r.aggregate.toFixed(2)} / 5</strong>
-        <div className="small muted">
-          Student reviews {r.reviews.toFixed(2)} ({p.reviews.length}) · Admin assessments {r.admin.toFixed(2)} ({p.adminAssessments.length}) ·
-          Reliability {(r.reliability * 100).toFixed(0)}%
+      <div className="card row">
+        <div style={{ marginRight: "auto" }}>
+          <strong>{completed}</strong> completed session{completed === 1 ? "" : "s"}
+          {missed > 0 && <> · <strong>{missed}</strong> missed</>}
+          <div className="small muted">Review averages and feedback by class are on your stats page.</div>
         </div>
+        <Link className="btn" href="/tutor/stats">My stats &amp; feedback</Link>
       </div>
 
       <h2>Upcoming sessions</h2>
@@ -100,6 +96,15 @@ export default async function TutorPage() {
           <div style={{ marginRight: "auto" }}>
             <strong>{b.topic.name}</strong> <span className="small muted">({b.topic.course.name})</span><br />
             <LocalTime iso={b.startsAt.toISOString()} />
+            {b.contextQuestion && (
+              <details className="small" style={{ marginTop: 6 }}>
+                <summary>The student asked for help with this question</summary>
+                <div className="card" style={{ marginTop: 6 }}>
+                  <Markdown>{b.contextQuestion.stem}</Markdown>
+                  <div className="citation">{b.contextQuestion.sourceExam}, {b.contextQuestion.sourceAdministration}, Q{b.contextQuestion.sourceQuestionNumber}</div>
+                </div>
+              </details>
+            )}
           </div>
           <Link className="btn primary" href={`/session/${b.id}`}>Join</Link>
           <CancelButton
@@ -109,6 +114,30 @@ export default async function TutorPage() {
           />
         </div>
       )) : <p className="muted">No upcoming sessions.</p>}
+
+      <h2>Session reminders</h2>
+      <form action={setReminderPrefs} className="card">
+        <p className="small muted" style={{ marginTop: 0 }}>
+          Email: 24 hours, 1 hour, and 15 minutes before each session. Text: 1 hour and 15 minutes before.
+        </p>
+        <label className="check"><input type="checkbox" name="emailReminders" defaultChecked={p.emailReminders} /> Email reminders to {user.email}</label>
+        <label htmlFor="phone">Mobile number for text reminders</label>
+        <input id="phone" name="phone" type="tel" defaultValue={p.phone ?? ""} placeholder="(555) 555-5555" />
+        <label className="check">
+          <input type="checkbox" name="smsOptIn" defaultChecked={p.smsOptIn} />
+          <span>
+            Text me session reminders at this number. Message and data rates may apply. About 2 messages per session.
+            Reply STOP to opt out, HELP for help.
+          </span>
+        </label>
+        {(!emailConfigured || !smsConfigured) && (
+          <p className="small muted">
+            Note: {!emailConfigured && "email"}{!emailConfigured && !smsConfigured && " and "}{!smsConfigured && "text"} delivery
+            isn&apos;t switched on for this site yet, so those reminders are logged instead of sent.
+          </p>
+        )}
+        <button className="primary">Save reminder settings</button>
+      </form>
 
       <h2>Weekly availability <span className="small muted">({p.timezone})</span></h2>
       <div className="card">

@@ -126,12 +126,12 @@ export async function handleEgressUpdate(info: EgressInfo) {
   ]);
 }
 
-/** Short-lived link for an admin to watch a recording. Logged. */
-export async function recordingViewUrl(recordingId: string, adminUserId: string) {
+/** Short-lived link to watch a recording (admins, or a linked parent). Every view is logged. */
+export async function recordingViewUrl(recordingId: string, viewerUserId: string, action: "VIEW" | "PARENT_VIEW" = "VIEW") {
   if (!s3) throw new Error("Recording storage is not configured.");
   const rec = await db.recording.findUniqueOrThrow({ where: { id: recordingId } });
   if (rec.status !== "COMPLETE") throw new Error("Recording is not available.");
-  await db.recordingAccess.create({ data: { recordingId, userId: adminUserId, action: "VIEW" } });
+  await db.recordingAccess.create({ data: { recordingId, userId: viewerUserId, action } });
   return getSignedUrl(s3, new GetObjectCommand({ Bucket: s3cfg.bucket, Key: rec.storageKey }), { expiresIn: 15 * 60 });
 }
 

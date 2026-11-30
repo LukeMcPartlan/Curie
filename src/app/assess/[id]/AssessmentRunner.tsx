@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { QuestionView } from "@/components/QuestionView";
 import type { PublicQuestion } from "@/lib/assessment/service";
 
@@ -18,6 +18,9 @@ export function AssessmentRunner({ assessmentId }: { assessmentId: string }) {
   const [feedback, setFeedback] = useState<null | { correct: boolean; next: View }>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const shownAt = useRef(Date.now());
+  const qid = view?.question?.id;
+  useEffect(() => { shownAt.current = Date.now(); }, [qid]);
 
   useEffect(() => {
     fetch(`/api/assessments/${assessmentId}`).then(async (r) => {
@@ -73,7 +76,7 @@ export function AssessmentRunner({ assessmentId }: { assessmentId: string }) {
                 className="primary"
                 disabled={selected === null || busy}
                 onClick={async () => {
-                  const d = await post("answer", { questionId: q.id, chosenIndex: selected });
+                  const d = await post("answer", { questionId: q.id, chosenIndex: selected, durationMs: Date.now() - shownAt.current });
                   if (d) setFeedback(d);
                 }}
               >

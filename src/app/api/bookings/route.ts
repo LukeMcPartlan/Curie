@@ -8,6 +8,7 @@ import { handleError, json } from "@/lib/api";
 const Body = z.object({
   topicId: z.string(),
   startsAt: z.string().datetime(),
+  contextQuestionId: z.string().optional(),
   acceptRefundPolicy: z.literal(true, { errorMap: () => ({ message: "Please accept the cancellation & refund policy." }) }),
 });
 
@@ -16,9 +17,15 @@ export async function POST(req: Request) {
   if (!auth.user) return json({ error: auth.error }, auth.status);
   const user = auth.user;
   try {
-    const { topicId, startsAt } = Body.parse(await req.json());
+    const { topicId, startsAt, contextQuestionId } = Body.parse(await req.json());
     const held = await holdSlot(user.id, topicId, new Date(startsAt));
-    const booking = await db.booking.update({ where: { id: held.id }, data: { refundPolicyAcceptedAt: new Date() } });
+    const booking = await db.booking.update({ where: { id: held.id }, data: {
+        refundPolicyAcceptedAt: new Date(),
+        // Only keep a question that belongs to the booked topic
+        contextQuestionId: contextQuestionId
+          ? (await db.question.findFirst({ where: { id: contextQuestionId, topicId }, select: { id: true } }))?.id ?? null
+          : null,
+      } });
 
     if (!stripe) {
       if (!skipPayment) throw new Error("Payments are not configured.");

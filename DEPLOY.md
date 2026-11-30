@@ -37,6 +37,20 @@ the test site show a yellow "Test site" banner, and search engines are told not 
 
 Every time new code is pushed to GitHub, Vercel redeploys automatically.
 
+## Session reminders (tutors)
+Tutors get an email 24 hours before each session, and an email + text 1 hour and 15 minutes before.
+
+1. **Timer:** free Vercel plans can only run scheduled jobs once a day, so use **cron-job.org** (free):
+   create a job for `https://YOUR-SITE/api/cron/reminders`, every **5 minutes**, and under **Advanced → Headers**
+   add `Authorization` = `Bearer YOUR_CRON_SECRET`. Add a second job for `/api/cron/finalize`, every 15 minutes,
+   with the same header. It marks finished sessions, refunds tutor no-shows, and deletes old recordings.
+2. **Email:** sign up at **resend.com** → add and verify your domain → create an API key. In Vercel add
+   `RESEND_API_KEY` and `EMAIL_FROM` (e.g. `Curie Tutoring <reminders@yourdomain.com>`).
+3. **Texts (optional):** sign up at **twilio.com** → buy a number → complete **A2P 10DLC** registration (required
+   for texting US numbers; takes a few days). Add `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`.
+
+Until email and text are set up, reminders are logged instead of sent, and nothing else is affected.
+
 ## Optional: video sessions
 1. Sign up at **cloud.livekit.io** (free tier) → create a project → **Settings → Keys**.
 2. Add `NEXT_PUBLIC_LIVEKIT_URL` (the `wss://…` URL), `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` in Vercel.

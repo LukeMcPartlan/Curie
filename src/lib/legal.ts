@@ -9,8 +9,8 @@ export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "support@e
 export const MAILING_ADDRESS = process.env.NEXT_PUBLIC_MAILING_ADDRESS ?? "[mailing address]";
 export const GOVERNING_STATE = "New York";
 
-export const TERMS_VERSION = "2026-12-01";
-export const EFFECTIVE_DATE = "December 1, 2026";
+export const TERMS_VERSION = "2026-12-15";
+export const EFFECTIVE_DATE = "December 15, 2026";
 
 export const CANCELLATION_WINDOW_HOURS = 24;
 export const RECORDING_RETENTION_DAYS = Number(process.env.RECORDING_RETENTION_DAYS ?? 30);

@@ -23,7 +23,7 @@ export default function Privacy() {
         <li><strong>Email address</strong>, from the sign-in provider you choose (Google, Microsoft, or Apple). This is the only identifying information we keep about a student.</li>
         <li><strong>A sign-in link</strong>: the provider&apos;s name and an anonymous account number, so we recognize you next time. We do not keep your name, profile photo, or sign-in tokens from the provider.</li>
         <li><strong>Age group</strong> (18+, 13–17, or under 13) and your agreement to our policies, with the date and version.</li>
-        <li><strong>Learning activity</strong>: assessment and practice answers, and the topics you flagged or need to review.</li>
+        <li><strong>Learning activity</strong>: assessment and practice answers, how long each question took, the topics you flagged or need to review, and how long you spent in tutoring sessions.</li>
         <li><strong>Bookings</strong>: session times, topics, tutors, attendance, payment status, cancellations, refunds, and any reviews you write.</li>
         <li><strong>Session recordings</strong> (see <a href="#recordings">Session recordings</a> below).</li>
       </ul>
@@ -34,9 +34,14 @@ export default function Privacy() {
           and to contact them about safety, account, or billing matters. They are never shown to tutors.
         </li>
       </ul>
+      <h3>From parent and guardian accounts</h3>
+      <ul>
+        <li>Email address, the students they have linked, and an optional nickname for each student (seen only by that parent).</li>
+      </ul>
       <h3>From tutors</h3>
       <ul>
         <li>Email address, display name, bio, timezone, availability, subjects, ratings, reviews, attendance records, and administrator evaluations.</li>
+        <li>A mobile number, if the tutor chooses to receive text reminders. Tutors can turn texts off at any time or reply STOP.</li>
       </ul>
       <h3>Payments</h3>
       <p>
@@ -70,7 +75,7 @@ export default function Privacy() {
       </p>
       <ul>
         <li><strong>Why:</strong> to protect student safety, check tutoring quality, and resolve disputes, such as a complaint or a question about whether a session took place.</li>
-        <li><strong>Who can see them:</strong> only authorized {BUSINESS_NAME} administrators, for those purposes. Tutors and students cannot access or download recordings. Every time an administrator views, holds, or deletes a recording, it is logged.</li>
+        <li><strong>Who can see them:</strong> authorized {BUSINESS_NAME} administrators, for those purposes, and a parent or guardian the student has linked to their account, for that student&apos;s own sessions. Tutors and students cannot access or download recordings. Every view, hold, and deletion is logged.</li>
         <li><strong>How long we keep them:</strong> {RECORDING_RETENTION_DAYS} days, then they are deleted automatically. We keep a recording longer only while it is needed to investigate a safety concern, complaint, or legal matter.</li>
         <li><strong>Where:</strong> encrypted cloud storage with access restricted to our systems.</li>
         <li><strong>Disclosure:</strong> we share a recording only when the law requires it, or when we believe it is necessary to protect a student. In that case we may share it with the student&apos;s parent or guardian or with law enforcement.</li>
@@ -82,11 +87,20 @@ export default function Privacy() {
         <li>Sign-in providers (Google, Microsoft, Apple), only to verify your login</li>
         <li>Stripe, for payments and refunds</li>
         <li>Our video provider, to host live sessions and produce recordings</li>
+        <li>Our email and text-message providers, to send session reminders to tutors</li>
         <li>Our hosting, database, and cloud-storage providers</li>
       </ul>
       <p>
         We may also disclose information if the law requires it, to protect the safety of any person, or as part of a
         merger or sale of the business. In a sale, the information would stay subject to this policy.
+      </p>
+
+      <h2>Parent and guardian access</h2>
+      <p>
+        A student can link a parent or guardian by giving them a one-time code from the student&apos;s Account page.
+        A linked parent can see the student&apos;s class progress, time spent on practice questions and in sessions,
+        session history, and session recordings. They can&apos;t change the student&apos;s work or book for them. The
+        student can remove a parent&apos;s access at any time from their Account page.
       </p>
 
       <h2>Children&apos;s privacy (COPPA)</h2>

@@ -61,7 +61,7 @@ export default async function AdminPage() {
   return (
     <>
       <h1>Admin</h1>
-      <p className="row"><Link href="/admin/questions">Question bank →</Link><Link href="/admin/recordings">Session recordings →</Link></p>
+      <p className="row"><Link href="/admin/users">All users →</Link><Link href="/admin/questions">Question bank →</Link><Link href="/admin/recordings">Session recordings →</Link></p>
 
       <h2>Parent consent to verify (under 13)</h2>
       {pendingParents.length === 0 ? <p className="muted">None waiting.</p> : (
