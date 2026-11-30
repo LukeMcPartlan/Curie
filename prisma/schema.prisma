@@ -149,7 +149,6 @@ model Question {
   stem        String // Markdown + LaTeX ($...$)
   choices     String[] // exactly 4 for Regents MC, Markdown + LaTeX
   answerIndex Int // 0-based index into choices
-  imageUrl    String?
   explanation String?
   active      Boolean  @default(true)
 
@@ -164,9 +163,30 @@ model Question {
   topic    Topic              @relation(fields: [topicId], references: [id])
   answers  AssessmentAnswer[]
   attempts PracticeAttempt[]
+  images   QuestionImage[]
 
   @@unique([courseId, sourceExam, sourceAdministration, sourceQuestionNumber])
   @@index([topicId, active])
+}
+
+// Graphs, tables, and diagrams from the original question. Stored in the
+// database (small PNG/JPEG/WebP files) so they work on any host with no
+// separate file storage.
+model QuestionImage {
+  id         String   @id @default(cuid())
+  questionId String
+  slot       Int // 0 = with the question text, 1–4 = on answer choice (1)–(4)
+  position   Int      @default(0) // order within the slot
+  alt        String // describes the image for screen readers (required)
+  mimeType   String
+  data       Bytes
+  width      Int?
+  height     Int?
+  createdAt  DateTime @default(now())
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, slot, position])
 }
 
 // ---------------------------------------------------------------------------

@@ -56,3 +56,13 @@ footer.site a { color: var(--muted); }
 .legal h2 { margin-top: 1.8em; }
 .legal li { margin: 4px 0; }
 .notice { background: var(--warn-bg); color: var(--warn); padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.9rem; }
+
+.q-figures { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0 4px; }
+.q-image { display: block; max-width: 100%; height: auto; max-height: 420px; object-fit: contain; background: #fff; border-radius: 6px; }
+.choices.picture { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
+.choices.picture .choice { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.choices.picture .q-image { max-height: 260px; align-self: center; }
+.stem table { border-collapse: collapse; margin: 10px 0; width: auto; }
+.stem th, .stem td { border: 1px solid var(--border); padding: 6px 12px; text-align: center; }
+@media (max-width: 560px) { .choices.picture { grid-template-columns: minmax(0, 1fr); } }
+.choice:disabled { opacity: 1; cursor: default; }

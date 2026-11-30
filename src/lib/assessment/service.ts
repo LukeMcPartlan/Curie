@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { db } from "../db";
+import { groupImages, imageMetaSelect, type SlottedImages } from "../question-images";
 import {
   applyEvent,
   EngineEvent,
@@ -15,7 +16,7 @@ export interface PublicQuestion {
   id: string;
   stem: string;
   choices: string[];
-  imageUrl: string | null;
+  images: SlottedImages;
   citation: string;
   topicName: string;
   topicNumber: number; // 1-based position in the course
@@ -59,12 +60,15 @@ async function pickQuestion(courseId: string, state: EngineState) {
 }
 
 async function toPublic(questionId: string, topicCount: number): Promise<PublicQuestion> {
-  const q = await db.question.findUniqueOrThrow({ where: { id: questionId }, include: { topic: true } });
+  const q = await db.question.findUniqueOrThrow({
+    where: { id: questionId },
+    include: { topic: true, images: { select: imageMetaSelect } },
+  });
   return {
     id: q.id,
     stem: q.stem,
     choices: q.choices,
-    imageUrl: q.imageUrl,
+    images: groupImages(q.images),
     citation: citationFor(q),
     topicName: q.topic.name,
     topicNumber: q.topic.order + 1,

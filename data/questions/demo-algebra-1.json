@@ -675,6 +675,80 @@
    "exam": "Demo item (original — not from a Regents exam)",
    "administration": "Demo set v1",
    "number": 45
+  },
+  {
+   "topic": "quadratic-functions-and-their-graphs",
+   "stem": "The graph of $y = f(x)$ is shown below.\n\nWhat are the zeros of $f(x)$?",
+   "choices": [
+    "$-1$ and $3$",
+    "$1$ and $-4$",
+    "$-3$ and $1$",
+    "$0$ and $-3$"
+   ],
+   "answer": 1,
+   "source": "ORIGINAL",
+   "exam": "Demo item (original — not from a Regents exam)",
+   "administration": "Demo set v1",
+   "number": 46,
+   "images": [
+    {
+     "file": "demo/parabola.png",
+     "alt": "Graph of an upward-opening parabola with vertex at (1, −4), crossing the x-axis at −1 and 3",
+     "slot": "stem"
+    }
+   ]
+  },
+  {
+   "topic": "linear-functions-slope-and-rate-of-change",
+   "stem": "Which graph represents $y = 2x + 1$?",
+   "choices": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "answer": 1,
+   "source": "ORIGINAL",
+   "exam": "Demo item (original — not from a Regents exam)",
+   "administration": "Demo set v1",
+   "number": 47,
+   "images": [
+    {
+     "file": "demo/c1.png",
+     "alt": "Line rising steeply, crossing the y-axis at 1",
+     "slot": 1
+    },
+    {
+     "file": "demo/c2.png",
+     "alt": "Line falling steeply, crossing the y-axis at 1",
+     "slot": 2
+    },
+    {
+     "file": "demo/c3.png",
+     "alt": "Line rising gently, crossing the y-axis at 1",
+     "slot": 3
+    },
+    {
+     "file": "demo/c4.png",
+     "alt": "Line falling gently, crossing the y-axis at −1",
+     "slot": 4
+    }
+   ]
+  },
+  {
+   "topic": "statistics-two-variable-data-and-regression",
+   "stem": "The table below shows the number of hours, $h$, Maya studied and her quiz score, $s$.\n\n| $h$ | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| $s$ | 70 | 75 | 80 | 85 |\n\nWhich equation models the data?",
+   "choices": [
+    "$s = 5h + 65$",
+    "$s = 65h + 5$",
+    "$s = 70h$",
+    "$s = 5h + 70$"
+   ],
+   "answer": 1,
+   "source": "ORIGINAL",
+   "exam": "Demo item (original — not from a Regents exam)",
+   "administration": "Demo set v1",
+   "number": 48
   }
  ]
 }
