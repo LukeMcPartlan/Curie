@@ -1,0 +1,57 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { requireUser } from "@/lib/session";
+
+async function myProfile() {
+  const u = await requireUser("/tutor");
+  const p = await db.tutorProfile.findUnique({ where: { userId: u.id } });
+  if (!p) throw new Error("No tutor profile");
+  return p;
+}
+
+const Profile = z.object({
+  displayName: z.string().trim().min(2).max(60),
+  bio: z.string().trim().max(1500),
+  timezone: z.string().refine((tz) => { try { new Intl.DateTimeFormat("en", { timeZone: tz }); return true; } catch { return false; } }),
+});
+
+export async function applyOrUpdateProfile(fd: FormData) {
+  const u = await requireUser("/tutor");
+  const data = Profile.parse(Object.fromEntries(fd));
+  await db.tutorProfile.upsert({ where: { userId: u.id }, create: { userId: u.id, ...data }, update: data });
+  if (u.role === "STUDENT") await db.user.update({ where: { id: u.id }, data: { role: "TUTOR" } });
+  revalidatePath("/tutor");
+}
+
+export async function setCourseTopics(fd: FormData) {
+  const p = await myProfile();
+  const courseId = String(fd.get("courseId"));
+  const chosen = fd.getAll("topicId").map(String);
+  const courseTopics = await db.topic.findMany({ where: { courseId }, select: { id: true } });
+  const valid = new Set(courseTopics.map((t) => t.id));
+  await db.$transaction([
+    db.tutorTopic.deleteMany({ where: { tutorId: p.id, topicId: { in: [...valid] } } }),
+    db.tutorTopic.createMany({ data: chosen.filter((id) => valid.has(id)).map((topicId) => ({ tutorId: p.id, topicId })) }),
+  ]);
+  revalidatePath("/tutor");
+}
+
+const toMin = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+
+export async function addAvailability(fd: FormData) {
+  const p = await myProfile();
+  const days = fd.getAll("dayOfWeek").map(Number).filter((d) => d >= 1 && d <= 7);
+  const startMinute = toMin(String(fd.get("start")));
+  const endMinute = toMin(String(fd.get("end")));
+  if (!(endMinute > startMinute)) throw new Error("End must be after start");
+  await db.availabilityRule.createMany({ data: days.map((dayOfWeek) => ({ tutorId: p.id, dayOfWeek, startMinute, endMinute })) });
+  revalidatePath("/tutor");
+}
+
+export async function removeAvailability(fd: FormData) {
+  const p = await myProfile();
+  await db.availabilityRule.deleteMany({ where: { id: String(fd.get("id")), tutorId: p.id } });
+  revalidatePath("/tutor");
+}

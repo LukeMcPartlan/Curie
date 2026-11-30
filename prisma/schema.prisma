@@ -1,0 +1,321 @@
+// Data model for the tutoring site.
+//
+// Privacy rule for students: the ONLY personal datum stored about a student is
+// their email address (plus the opaque provider account id needed to link their
+// single-sign-on login). No names, photos, ages, schools, or phone numbers.
+// Progress records (answers, review topics, bookings) are tied to the account so
+// the product works, but contain no identifying information beyond the email.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Accounts & auth (Auth.js tables, trimmed to the minimum)
+// ---------------------------------------------------------------------------
+
+enum Role {
+  STUDENT
+  TUTOR
+  ADMIN
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  role          Role      @default(STUDENT)
+  createdAt     DateTime  @default(now())
+
+  accounts          Account[]
+  tutorProfile      TutorProfile?
+  assessments       Assessment[]
+  practiceAttempts  PracticeAttempt[]
+  reviewTopics      StudentReviewTopic[]
+  bookingsAsStudent Booking[]          @relation("StudentBookings")
+  reviewsWritten    SessionReview[]
+  adminAssessments  AdminAssessment[]  @relation("AdminAuthor")
+}
+
+// Only the fields needed to link an SSO login to a user. OAuth access/refresh
+// tokens are deliberately NOT stored (see src/lib/auth-adapter.ts).
+model Account {
+  id                String @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+// ---------------------------------------------------------------------------
+// Courses, topics, question bank
+// ---------------------------------------------------------------------------
+
+enum CourseKind {
+  REGENTS
+  AP
+}
+
+enum Subject {
+  MATH
+  SCIENCE
+}
+
+model Course {
+  id      String     @id @default(cuid())
+  slug    String     @unique
+  name    String
+  kind    CourseKind
+  subject Subject
+  active  Boolean    @default(true)
+  note    String? // e.g. "Legacy exam, being phased out"
+
+  topics      Topic[]
+  questions   Question[]
+  assessments Assessment[]
+}
+
+// Topics are ordered from the general "start" of the course to the end.
+model Topic {
+  id       String @id @default(cuid())
+  courseId String
+  slug     String
+  name     String
+  order    Int
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  questions    Question[]
+  tutorTopics  TutorTopic[]
+  bookings     Booking[]
+  reviewTopics StudentReviewTopic[]
+
+  @@unique([courseId, slug])
+  @@unique([courseId, order])
+}
+
+enum QuestionSource {
+  REGENTS // a released NYS Regents item; citation fields required
+  AP_RELEASED // a College Board released item (requires license for commercial use)
+  ORIGINAL // written in-house (e.g. AP-style practice, demo items)
+}
+
+model Question {
+  id          String         @id @default(cuid())
+  courseId    String
+  topicId     String
+  stem        String // Markdown + LaTeX ($...$)
+  choices     String[] // exactly 4 for Regents MC, Markdown + LaTeX
+  answerIndex Int // 0-based index into choices
+  imageUrl    String?
+  explanation String?
+  active      Boolean        @default(true)
+
+  // Citation to the original exam
+  source               QuestionSource
+  sourceExam           String? // e.g. "Regents Examination in Algebra I"
+  sourceAdministration String? // e.g. "June 2023"
+  sourceQuestionNumber Int?
+  sourceUrl            String?
+
+  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  topic    Topic             @relation(fields: [topicId], references: [id])
+  answers  AssessmentAnswer[]
+  attempts PracticeAttempt[]
+
+  @@unique([courseId, sourceExam, sourceAdministration, sourceQuestionNumber])
+  @@index([topicId, active])
+}
+
+// ---------------------------------------------------------------------------
+// Assessment & practice
+// ---------------------------------------------------------------------------
+
+enum AssessmentStatus {
+  IN_PROGRESS
+  COMPLETE
+}
+
+model Assessment {
+  id                String           @id @default(cuid())
+  userId            String
+  courseId          String
+  status            AssessmentStatus @default(IN_PROGRESS)
+  state             Json // serialized engine state (src/lib/assessment/engine.ts)
+  currentQuestionId String?
+  createdAt         DateTime         @default(now())
+  completedAt       DateTime?
+
+  user    User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course  Course             @relation(fields: [courseId], references: [id])
+  answers AssessmentAnswer[]
+
+  @@index([userId, courseId, status])
+}
+
+model AssessmentAnswer {
+  id           String   @id @default(cuid())
+  assessmentId String
+  questionId   String
+  chosenIndex  Int
+  correct      Boolean
+  createdAt    DateTime @default(now())
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  question   Question   @relation(fields: [questionId], references: [id])
+}
+
+enum ReviewReason {
+  MISSED_IN_ASSESSMENT // two wrong answers on the topic
+  FLAGGED_BY_STUDENT
+}
+
+model StudentReviewTopic {
+  id        String       @id @default(cuid())
+  userId    String
+  topicId   String
+  reason    ReviewReason
+  createdAt DateTime     @default(now())
+  resolved  Boolean      @default(false)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topicId])
+}
+
+model PracticeAttempt {
+  id          String   @id @default(cuid())
+  userId      String
+  questionId  String
+  chosenIndex Int
+  correct     Boolean
+  createdAt   DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Tutors
+// ---------------------------------------------------------------------------
+
+enum TutorStatus {
+  PENDING // applied, awaiting admin validation
+  APPROVED
+  SUSPENDED
+}
+
+model TutorProfile {
+  id              String      @id @default(cuid())
+  userId          String      @unique
+  displayName     String
+  bio             String      @default("")
+  timezone        String      @default("America/New_York")
+  status          TutorStatus @default(PENDING)
+  aggregateRating Float       @default(0) // 1–5, recomputed by src/lib/rating.ts
+  createdAt       DateTime    @default(now())
+  approvedAt      DateTime?
+
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topics           TutorTopic[]
+  availability     AvailabilityRule[]
+  bookings         Booking[]
+  reviews          SessionReview[]
+  adminAssessments AdminAssessment[]
+}
+
+model TutorTopic {
+  tutorId String
+  topicId String
+  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  topic   Topic        @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([tutorId, topicId])
+}
+
+// Weekly recurring availability, expressed in the tutor's own timezone.
+model AvailabilityRule {
+  id          String       @id @default(cuid())
+  tutorId     String
+  dayOfWeek   Int // 1 = Monday … 7 = Sunday (ISO)
+  startMinute Int // minutes after local midnight
+  endMinute   Int
+  tutor       TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+
+  @@index([tutorId])
+}
+
+// ---------------------------------------------------------------------------
+// Bookings, sessions, reviews
+// ---------------------------------------------------------------------------
+
+enum BookingStatus {
+  PENDING_PAYMENT // slot held until holdExpiresAt
+  CONFIRMED
+  COMPLETED
+  STUDENT_NO_SHOW
+  TUTOR_NO_SHOW // counts as a missed session against the tutor's rating
+  CANCELLED
+  EXPIRED // payment never completed
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  studentId       String
+  tutorId         String
+  topicId         String
+  startsAt        DateTime
+  endsAt          DateTime
+  status          BookingStatus @default(PENDING_PAYMENT)
+  holdExpiresAt   DateTime
+  amountCents     Int
+  stripeSessionId String?       @unique
+  stripePaymentId String?
+  studentJoinedAt DateTime?
+  tutorJoinedAt   DateTime?
+  createdAt       DateTime      @default(now())
+
+  student User           @relation("StudentBookings", fields: [studentId], references: [id])
+  tutor   TutorProfile   @relation(fields: [tutorId], references: [id])
+  topic   Topic          @relation(fields: [topicId], references: [id])
+  review  SessionReview?
+
+  @@index([tutorId, startsAt])
+  @@index([studentId, startsAt])
+}
+
+model SessionReview {
+  id        String   @id @default(cuid())
+  bookingId String   @unique
+  studentId String
+  tutorId   String
+  rating    Int // 1–5
+  comment   String?
+  createdAt DateTime @default(now())
+
+  booking Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  student User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  tutor   TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+}
+
+model AdminAssessment {
+  id        String   @id @default(cuid())
+  tutorId   String
+  adminId   String
+  score     Int // 1–5
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+
+  tutor TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  admin User         @relation("AdminAuthor", fields: [adminId], references: [id])
+}
